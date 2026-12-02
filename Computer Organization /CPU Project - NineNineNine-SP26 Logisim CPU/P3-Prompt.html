@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project 3: NineNineNine-SP26 CPU Lab</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --accent: #2c5282;
+      --accent-soft: #ebf4ff;
+      --border: #cbd5e0;
+      --code-bg: #f7fafc;
+      --table-header: #edf2f7;
+      --note-bg: #fffff0;
+      --note-border: #d69e2e;
+      --warn-bg: #fff5f5;
+      --warn-border: #c53030;
+      --ok-bg: #f0fff4;
+      --ok-border: #38a169;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: var(--fg);
+      background: var(--bg);
+      max-width: 54em;
+      margin: 2em auto;
+      padding: 0 1.5em 4em;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2em;
+      padding-bottom: 1em;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    header h1 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 24pt;
+      color: var(--accent);
+      border: none;
+      margin: 0 0 0.25em;
+      padding: 0;
+    }
+
+    header p {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      color: #718096;
+      margin: 0.2em 0;
+    }
+
+    h1 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 20pt;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.3em;
+      margin-top: 1.8em;
+    }
+
+    h2 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 16pt;
+      color: var(--accent);
+      margin-top: 1.5em;
+    }
+
+    h3 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13pt;
+      color: var(--fg);
+      margin-top: 1.2em;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 1em 0;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.4em 0.65em;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--table-header);
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+    }
+
+    td.center, th.center {
+      text-align: center;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.8em 1em;
+      overflow-x: auto;
+      font-size: 10.5pt;
+      line-height: 1.35;
+      margin: 1em 0;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10.5pt;
+    }
+
+    p code, li code, td code {
+      background: var(--code-bg);
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+    }
+
+    ul, ol {
+      padding-left: 1.5em;
+    }
+
+    li {
+      margin-bottom: 0.3em;
+    }
+
+    .note, .warning, .checkpoint {
+      padding: 0.7em 1em;
+      margin: 1em 0;
+      font-size: 11pt;
+      border-left: 4px solid;
+    }
+
+    .note {
+      background: var(--note-bg);
+      border-color: var(--note-border);
+    }
+
+    .warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .checkpoint {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .image-slot {
+      border: 2px dashed var(--border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: Helvetica, Arial, sans-serif;
+      font-weight: bold;
+      text-align: center;
+      padding: 2em 1em;
+      margin: 1.2em 0;
+    }
+
+    .small {
+      font-size: 10.5pt;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .pagebreak {
+      page-break-before: always;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Project 3: NineNineNine-SP26 CPU Lab</h1>
+  <p>Vintage Console CPU: 999</p>
+  <p>SP26 Student Handout</p>
+</header>
+
+<p style="font-family: Helvetica, Arial, sans-serif; font-size: 11pt;">
+  <strong>Reference:</strong> <a href="NineNineNine-SP26-reference.html">NineNineNine-SP26 CPU Reference</a> —
+  complete ISA definition, instruction encoding, and tool documentation.
+</p>
+
+<h1>What You Are Building</h1>
+
+<p>
+  In this project you will build a simulated CPU in Logisim Evolution. The CPU runs the instruction set
+  used by a small vintage-style console game called <strong>999</strong>. You are not writing the game software.
+  You are building the processor that can correctly execute the game ROM.
+</p>
+
+<p>
+  The project gives you a working front panel, a ROM interface, and circuit shells. Your job is to fill in
+  the CPU. You will bring the CPU up in pieces, test each piece with small assembly programs, and only
+  then try the full game ROM.
+</p>
+
+<div class="image-slot">
+  <img src="images/999FrontPanel.png" alt="999 Front Panel" style="max-width:100%;">
+</div>
+
+<div class="image-slot">
+  <img src="images/SCAFFOLD_CPUg999.png" alt="CPU Scaffold — provided starting point" style="max-width:100%;">
+</div>
+
+<div class="note">
+  <strong>Important:</strong> Use the version of Logisim Evolution specified for the course. Do not rename
+  provided ports, tunnels, or subcircuits. Do not add pins to the top-level circuit or to the provided
+  CPU module. The grading setup expects those names and interfaces to stay fixed.
+</div>
+
+<p>
+  This document is written as a guide, not as a complete wiring diagram. It tells you what each part of
+  the CPU must do, how to think about the design, and how to test your work. It does not give you a
+  finished controller or a finished datapath.
+</p>
+
+<h1>What You Already Know From FISC</h1>
+
+<p>
+  You have already worked with FISC, the Four Instruction Set Computer. FISC is small on purpose:
+  four instructions, four registers, an 8-bit instruction word, and a 6-bit program counter. That design is
+  not thrown away here. Many of the ideas carry directly into 999.
+</p>
+
+<div class="image-slot">
+  <img src="images/FISC_SP26.png" alt="FISC CPU Reference Diagram" style="max-width:100%;">
+</div>
+
+<p>
+  The important habit from FISC is this: the assembly language is written for people, but the instruction
+  word is laid out for hardware. For example, FISC assembly writes the destination register first, but the
+  destination bits are stored in the low bits of the instruction word. That same idea appears again in 999.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Feature</th>
+      <th>FISC</th>
+      <th>999</th>
+      <th>What changes?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Instruction width</td>
+      <td>8 bits</td>
+      <td>10 bits</td>
+      <td>Your instruction splitter and ROM data width must change.</td>
+    </tr>
+    <tr>
+      <td>Program counter</td>
+      <td>6 bits, addresses 0-63</td>
+      <td>7 bits, addresses 0-127</td>
+      <td>The PC register, PC+1 adder, branch target, and ROM address path must all be 7 bits.</td>
+    </tr>
+    <tr>
+      <td>Registers</td>
+      <td>R0-R3, 8 bits each</td>
+      <td>R0-R3, 8 bits each</td>
+      <td>The register file idea is very similar.</td>
+    </tr>
+    <tr>
+      <td>Output</td>
+      <td>R3 doubles as display output</td>
+      <td>Separate <code>OUT</code> ports</td>
+      <td>R3 is now just a normal register. Display and LEDs are written through output ports.</td>
+    </tr>
+    <tr>
+      <td>Flags</td>
+      <td>Z only</td>
+      <td>Z and C</td>
+      <td>You must add a carry flag and support branch-on-carry.</td>
+    </tr>
+    <tr>
+      <td>Constants</td>
+      <td>No load immediate</td>
+      <td><code>LDI</code> instruction</td>
+      <td>You can load 0-127 directly. Larger 8-bit constants still require a trick.</td>
+    </tr>
+    <tr>
+      <td>Branches</td>
+      <td><code>BNZ</code></td>
+      <td><code>BNZ</code> and <code>BCS</code></td>
+      <td>Branches are still absolute, not PC-relative.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="warning">
+  <strong>Do not copy FISC blindly.</strong> Copy ideas, not widths. A 6-bit PC in this project will seem to
+  work for a while, then wrap at address 64 and produce very strange bugs. That is not a game bug.
+  That is a 6-bit PC wearing a fake mustache.
+</div>
+
+<h1>The NineNineNine-SP26 CPU</h1>
+
+<p>
+  The 999 CPU has:
+</p>
+
+<ul>
+  <li>10-bit instruction words.</li>
+  <li>A 7-bit program counter, addressing 128 instruction words.</li>
+  <li>Four 8-bit registers, R0-R3.</li>
+  <li>Two flags: Z for zero and C for carry.</li>
+  <li>No data memory.</li>
+  <li>Four input ports, read with <code>IN</code>.</li>
+  <li>Four output ports, written with <code>OUT</code>.</li>
+</ul>
+
+<p>
+  There is no stack, no subroutine mechanism, no interrupts, and no hidden memory system. The CPU is
+  small enough that you should be able to reason about every bit of every instruction.
+</p>
+
+<h2>Instruction Summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>Assembly Format</th>
+      <th>Action</th>
+      <th>Flags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ADC</code></td>
+      <td><code>ADC Rd Rn Rm</code></td>
+      <td><code>Rd &larr; Rn + Rm + C</code></td>
+      <td>Z and C updated</td>
+    </tr>
+    <tr>
+      <td><code>AND</code></td>
+      <td><code>AND Rd Rn Rm</code></td>
+      <td><code>Rd &larr; Rn AND Rm</code></td>
+      <td>Z updated, C unchanged</td>
+    </tr>
+    <tr>
+      <td><code>SUB</code></td>
+      <td><code>SUB Rd Rn Rm</code></td>
+      <td><code>Rd &larr; Rn - Rm</code></td>
+      <td>Z and C updated. For subtraction, C means no borrow.</td>
+    </tr>
+    <tr>
+      <td><code>NOT</code></td>
+      <td><code>NOT Rd Rn</code></td>
+      <td><code>Rd &larr; NOT Rn</code></td>
+      <td>Z updated, C unchanged</td>
+    </tr>
+    <tr>
+      <td><code>CLC</code></td>
+      <td><code>CLC</code></td>
+      <td><code>C &larr; 0</code></td>
+      <td>C cleared, Z unchanged</td>
+    </tr>
+    <tr>
+      <td><code>IN</code></td>
+      <td><code>IN Rd port</code></td>
+      <td><code>Rd &larr; input_port[port]</code></td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td><code>OUT</code></td>
+      <td><code>OUT port Rn</code></td>
+      <td><code>output_port[port] &larr; Rn</code></td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td><code>BNZ</code></td>
+      <td><code>BNZ target</code></td>
+      <td>If Z is 0, branch to target. Otherwise continue.</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td><code>BCS</code></td>
+      <td><code>BCS target</code></td>
+      <td>If C is 1, branch to target. Otherwise continue.</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td><code>LDI</code></td>
+      <td><code>LDI Rd imm</code></td>
+      <td><code>Rd &larr; imm</code>, where imm is 0-127</td>
+      <td>No flags changed</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Instruction Word Formats</h2>
+
+<p>
+  Bits are numbered <code>[9:0]</code>, with bit 9 as the most significant bit.
+</p>
+
+<h3>LDI Format</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">1 [9]</th>
+      <th class="center">imm [8:2]</th>
+      <th class="center">Rd [1:0]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">1</td>
+      <td class="center">7-bit unsigned immediate</td>
+      <td class="center">destination register</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <code>LDI</code> loads an unsigned 7-bit value. It does not sign extend. It does not update Z. It does not update C.
+</p>
+
+<div class="note">
+  <strong>Think about this:</strong> the register is 8 bits, but <code>LDI</code> can only directly create values
+  from 0 to 127. To create values from 128 to 255, you can often load the complement and use
+  <code>NOT</code>. For example, <code>LDI R0 0x18</code> followed by <code>NOT R0 R0</code> creates
+  <code>0xE7</code>, the low byte of 999.
+</div>
+
+<h3>Branch Format</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">Prefix [9:7]</th>
+      <th class="center">Target [6:0]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center"><code>010</code> for <code>BNZ</code>, <code>011</code> for <code>BCS</code></td>
+      <td class="center">7-bit absolute target address</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Branch targets are absolute addresses in instruction memory. They are not offsets from the current PC.
+</p>
+
+<h3>ALU and EXT Format</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">00 [9:8]</th>
+      <th class="center">Op [7:6]</th>
+      <th class="center">Rn [5:4]</th>
+      <th class="center">Rm [3:2]</th>
+      <th class="center">Rd [1:0]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">ALU/EXT class</td>
+      <td class="center">operation</td>
+      <td class="center">source register or port field</td>
+      <td class="center">source register or EXT selector</td>
+      <td class="center">destination register or port field</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  For ALU/EXT instructions, the top two bits are both zero. This is a useful fact. Branches and
+  <code>LDI</code> do not have top bits <code>00</code>.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">Op [7:6]</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center"><code>00</code></td>
+      <td><code>ADC Rd Rn Rm</code></td>
+    </tr>
+    <tr>
+      <td class="center"><code>01</code></td>
+      <td><code>AND Rd Rn Rm</code></td>
+    </tr>
+    <tr>
+      <td class="center"><code>10</code></td>
+      <td><code>SUB Rd Rn Rm</code></td>
+    </tr>
+    <tr>
+      <td class="center"><code>11</code></td>
+      <td>EXT instruction. The <code>Rm</code> field chooses the actual operation.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">EXT selector Rm [3:2]</th>
+      <th>Instruction</th>
+      <th>Field interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center"><code>00</code></td>
+      <td><code>NOT Rd Rn</code></td>
+      <td><code>Rn</code> is the source register. <code>Rd</code> is the destination register.</td>
+    </tr>
+    <tr>
+      <td class="center"><code>01</code></td>
+      <td><code>IN Rd port</code></td>
+      <td><code>Rn</code> encodes the input port. <code>Rd</code> is the destination register.</td>
+    </tr>
+    <tr>
+      <td class="center"><code>10</code></td>
+      <td><code>OUT port Rn</code></td>
+      <td><code>Rn</code> supplies the value. <code>Rd</code> encodes the output port.</td>
+    </tr>
+    <tr>
+      <td class="center"><code>11</code></td>
+      <td><code>CLC</code></td>
+      <td>Clear carry. <code>Rn</code> and <code>Rd</code> are ignored.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="warning">
+  <strong>Do not decode fields out of context.</strong> The bits named <code>Rm</code> during an ALU instruction
+  are also part of the branch target during a branch and part of the immediate during <code>LDI</code>.
+  <code>Rm == 11</code> does not mean <code>CLC</code> by itself. It means <code>CLC</code> only when the
+  instruction is in the ALU/EXT class and <code>Op == 11</code>.
+</div>
+
+<h1>Build Phase 1: Instruction Fetch</h1>
+
+<p>
+  Begin with the program counter and instruction fetch path. This is the part of the CPU that chooses
+  the next instruction address.
+</p>
+
+<p>
+  The fetch unit is nearly identical to the FISC fetch path from class — the changes are widening
+  the PC from 6 bits to 7 bits and the instruction word from 8 bits to 10 bits.
+</p>
+
+<p>
+  The fetch unit must:
+</p>
+
+<ul>
+  <li>Hold a 7-bit PC.</li>
+  <li>Reset the PC to 0 on system reset.</li>
+  <li>Normally update PC to <code>PC + 1</code>.</li>
+  <li>Load the 7-bit branch target when a branch is taken.</li>
+  <li>Drive the external instruction memory address.</li>
+</ul>
+
+<p>
+  This is one of the places where your FISC design is useful, but must be adapted. FISC used a 6-bit
+  PC because it had 64 instruction words. The 999 console uses 128 instruction words, so the PC is
+  7 bits. That means the PC register, branch target path, PC+1 adder, and instruction ROM address
+  must all agree on 7 bits.
+</p>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  The fetch unit is small. You need exactly three components beyond wiring: a 7-bit register (the PC),
+  a 7-bit adder (PC+1), and a 2-to-1 multiplexer that chooses between PC+1 and the branch target.
+  A single control signal — call it <code>B</code> — selects which value loads into the PC on the next clock edge.
+  When <code>B</code> is 0, the PC advances normally. When <code>B</code> is 1, the PC loads the branch target.
+</p>
+
+<p>
+  The PC register output feeds two places: the adder (to compute PC+1) and the ROM address input.
+  The ROM is 128&times;10 — 7-bit address, 10-bit data. The 10-bit instruction word that comes back from
+  the ROM is what the rest of the CPU decodes. That is the entire fetch path.
+</p>
+
+<p>
+  Use the PC register's asynchronous reset input tied to the system Reset signal so the PC goes to 0 on reset.
+  The adder is just a constant-add-1 — you can use an adder component with one input set to the constant 1,
+  or use Logisim's incrementer if available. Either works.
+</p>
+
+<div class="checkpoint">
+  <strong>Checkpoint:</strong> With a ROM full of simple instructions, reset should make the instruction address
+  return to 0. Each clock step should normally advance the instruction address by one. If the address
+  wraps after 63, you still have a FISC-sized PC somewhere.
+</div>
+
+<h1>Build Phase 2: Split the Instruction Word</h1>
+
+<p>
+  Before building a controller, make a clean instruction splitter. Label the fields clearly. A confusing
+  splitter can make the rest of the project feel haunted.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal name</th>
+      <th>Bits</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>MOP</code> or class bits</td>
+      <td><code>[9:8]</code></td>
+      <td>Used to recognize ALU/EXT instructions when equal to <code>00</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Op</code></td>
+      <td><code>[7:6]</code></td>
+      <td>ALU operation or EXT group selection.</td>
+    </tr>
+    <tr>
+      <td><code>Rn</code></td>
+      <td><code>[5:4]</code></td>
+      <td>Usually source register 1. Also used as the input port field for <code>IN</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Rm</code></td>
+      <td><code>[3:2]</code></td>
+      <td>Usually source register 2. Also used as the EXT selector.</td>
+    </tr>
+    <tr>
+      <td><code>Rd</code></td>
+      <td><code>[1:0]</code></td>
+      <td>Usually destination register. Also used as the output port field for <code>OUT</code>.</td>
+    </tr>
+    <tr>
+      <td><code>BranchTarget</code></td>
+      <td><code>[6:0]</code></td>
+      <td>Absolute branch target for <code>BNZ</code> and <code>BCS</code>.</td>
+    </tr>
+    <tr>
+      <td><code>Immediate</code></td>
+      <td><code>[8:2]</code></td>
+      <td>Unsigned 7-bit immediate for <code>LDI</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  Notice that these fields overlap. That is not a bug. It is how compact instruction encodings work.
+  The controller's job is to know which interpretation is valid for the current instruction class.
+</p>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  The controller scaffold already includes a signal distribution section that splits the five 2-bit
+  input fields (<code>Rd</code>, <code>Rm</code>, <code>Rn</code>, <code>Op</code>, <code>MOP</code>) into
+  tunnels and reconstructs <code>BranchBits</code> and <code>InstructionWord</code> from them. You do not
+  need to repeat that work. The LDI immediate extraction and zero-extension are also handled inside the
+  controller's LDI Decode section.
+</p>
+
+<p>
+  What you <strong>do</strong> need to build is a splitter in the main CPU datapath that takes the 10-bit
+  instruction word coming out of the ROM and breaks it into the five 2-bit fields that feed the controller
+  inputs. You also need to extract the 7-bit branch target address (bits <code>[6:0]</code>) from the
+  instruction word — this goes to the PC mux in the fetch unit, not to the controller. Think of it this way:
+  the controller needs the small decoded fields to make decisions, while the fetch unit needs the branch
+  target address to know where to jump.
+</p>
+
+<h1>Build Phase 3: Register File</h1>
+
+<div class="image-slot">
+  <img src="images/BLANK_RegisterFile.png" alt="Register File Block" style="max-width:100%;">
+</div>
+
+<p>
+  The 999 register file has four 8-bit registers: R0, R1, R2, and R3. This is very close to FISC.
+  You need two read ports and one write port.
+</p>
+
+<p>
+  In most instructions:
+</p>
+
+<ul>
+  <li><code>Rn</code> chooses the first read register.</li>
+  <li><code>Rm</code> chooses the second read register.</li>
+  <li><code>Rd</code> chooses the write register.</li>
+</ul>
+
+<p>
+  The odd-looking cases are <code>IN</code>, <code>OUT</code>, and <code>CLC</code>:
+</p>
+
+<ul>
+  <li><code>IN Rd port</code>: <code>Rn</code> is a port number, not a register that needs to be read.</li>
+  <li><code>OUT port Rn</code>: <code>Rn</code> is the register holding the value, and <code>Rd</code> is the port number.</li>
+  <li><code>CLC</code>: no general-purpose register is read or written.</li>
+</ul>
+
+<p>
+  Do not make R3 special in this project. In FISC, R3 doubled as an output display. In 999, all four
+  registers are ordinary registers, and output happens through <code>OUT</code>.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>Writes a general-purpose register?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>ADC</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>AND</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>SUB</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>NOT</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>IN</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>LDI</code></td><td>Yes, writes <code>Rd</code></td></tr>
+    <tr><td><code>OUT</code></td><td>No</td></tr>
+    <tr><td><code>CLC</code></td><td>No</td></tr>
+    <tr><td><code>BNZ</code>, <code>BCS</code></td><td>No</td></tr>
+  </tbody>
+</table>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  The register file is four 8-bit registers with a shared write bus, a write-enable decoder, and two
+  independent read multiplexers. This is the same structure you built in FISC, and the same structure
+  you studied in the weekly questions. Here is how the pieces connect:
+</p>
+
+<ul>
+  <li><strong>Write side:</strong> The data input of all four registers is connected in parallel to the same
+    write-data bus (called <code>WD3</code> or similar in the shell). A 2-to-4 decoder, controlled by <code>Rd</code>
+    and gated by <code>RegW</code> (register write enable), produces the individual write-enable for each register.
+    Only the selected register latches the new value on the clock edge. This is exactly the decoder pattern
+    from your weekly assignment — the Rd field is the decoder input, RegW is the enable.</li>
+  <li><strong>Read side:</strong> Each read port is a 4-to-1 multiplexer. All four register outputs feed both muxes.
+    One mux is selected by <code>Rn</code> (producing read data 1), the other by <code>Rm</code> (producing read data 2).
+    These two values are what the ALU receives as its A and B inputs.</li>
+</ul>
+
+<p>
+  That is the whole register file: four registers, one decoder, two muxes. Connect Reset and Clk to all
+  four registers. There is nothing tricky here — if your FISC register file worked, this one will too.
+</p>
+
+<div class="checkpoint">
+  <strong>Checkpoint:</strong> Before adding every instruction, prove that you can write a register, read it back,
+  and route it to a visible output. If the register file is unreliable, everything above it becomes fog.
+</div>
+
+<h1>Build Phase 4: ALU</h1>
+
+<div class="image-slot">
+  <img src="images/BLANK_ALU.png" alt="ALU Block" style="max-width:100%;">
+</div>
+
+<p>
+  The ALU operates on 8-bit values. It must support:
+</p>
+
+<ul>
+  <li><code>ADC</code>: add with carry input.</li>
+  <li><code>AND</code>: bitwise AND.</li>
+  <li><code>SUB</code>: subtract.</li>
+  <li><code>NOT</code>: bitwise NOT.</li>
+</ul>
+
+<p>
+  The instruction encoding has room for more structure than the original FISC design. In FISC,
+  <code>ADD</code> did a plain addition. In 999, the addition instruction is <code>ADC</code>, which includes the
+  current C flag as a carry-in.
+</p>
+
+<p>
+  For ordinary incrementing, software will usually do:
+</p>
+
+<pre><code>        LDI  R3 0x01
+        CLC
+        ADC  R0 R0 R3</code></pre>
+
+<p>
+  The <code>CLC</code> matters because <code>ADC</code> uses the current carry flag. If C is already 1, then
+  <code>ADC R0 R0 R3</code> adds two, not one.
+</p>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  Like FISC, all ALU operations run in parallel on every cycle. You should use the built-in Logisim
+  Adder and Subtractor components — you do not need to build these from gates. Place an adder, an AND gate array,
+  a subtractor, and a NOT gate array side by side. All of them receive the same A and B inputs from the
+  register file read ports. All of them produce a result simultaneously. A multiplexer at the output,
+  controlled by <code>Op</code> (the ALU operation field), selects which result passes through to the
+  write-back path.
+</p>
+
+<p>
+  The key difference from FISC is the adder. In FISC, <code>ADD</code> was a plain addition. Here,
+  <code>ADC</code> adds with carry, meaning the adder has three inputs: A, B, and the current C flag.
+  Logisim's adder component has a carry-in pin — connect the C flag there. The carry-out from the
+  adder is what updates the C flag for <code>ADC</code>.
+</p>
+
+<p>
+  The ALU also needs to produce a Z output. This is a single signal: is the selected result equal to zero?
+  A NOR of all 8 result bits works (same as FISC), or you can use a comparator against zero. Apply this
+  to the mux output, not to each individual operation — you only care about Z for the result that was
+  actually selected.
+</p>
+
+<p>
+  The carry output (<code>Cout</code>) comes from two places depending on the instruction: the adder's carry-out
+  for <code>ADC</code>, or the subtractor's borrow output for <code>SUB</code>. Be careful here: the Logisim
+  subtractor produces a <strong>borrow</strong> output, but the 999 CPU defines C as <strong>no borrow</strong>.
+  You need to invert the subtractor's borrow output before storing it as the C flag. A single NOT gate on
+  that wire is all it takes. You will need a small mux to select between the adder's carry-out and the
+  inverted borrow, depending on whether the current instruction is <code>ADC</code> or <code>SUB</code>.
+</p>
+
+<h2>Subtraction and Carry</h2>
+
+<p>
+  For subtraction, C means <strong>no borrow</strong>.
+</p>
+
+<ul>
+  <li>If <code>Rn &gt;= Rm</code>, then <code>SUB Rd Rn Rm</code> sets C to 1.</li>
+  <li>If <code>Rn &lt; Rm</code>, then <code>SUB Rd Rn Rm</code> sets C to 0.</li>
+</ul>
+
+<p>
+  This makes <code>BCS</code> useful after subtraction. For example, after <code>SUB R3 R1 R2</code>,
+  <code>BCS label</code> means branch if <code>R1 &gt;= R2</code>.
+</p>
+
+<h1>Build Phase 5: Flags</h1>
+
+<p>
+  The CPU has two flags:
+</p>
+
+<ul>
+  <li><strong>Z</strong>: set when a flag-setting result is zero.</li>
+  <li><strong>C</strong>: carry for addition, no-borrow for subtraction, and explicitly cleared by <code>CLC</code>.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>Z behavior</th>
+      <th>C behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ADC</code></td>
+      <td>Updated from result</td>
+      <td>Updated from carry out</td>
+    </tr>
+    <tr>
+      <td><code>SUB</code></td>
+      <td>Updated from result</td>
+      <td>Updated as no-borrow</td>
+    </tr>
+    <tr>
+      <td><code>AND</code></td>
+      <td>Updated from result</td>
+      <td>Unchanged</td>
+    </tr>
+    <tr>
+      <td><code>NOT</code></td>
+      <td>Updated from result</td>
+      <td>Unchanged</td>
+    </tr>
+    <tr>
+      <td><code>CLC</code></td>
+      <td>Unchanged</td>
+      <td>Cleared to 0</td>
+    </tr>
+    <tr>
+      <td><code>IN</code>, <code>OUT</code>, <code>LDI</code>, <code>BNZ</code>, <code>BCS</code></td>
+      <td>Unchanged</td>
+      <td>Unchanged</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  The flag unit is just two 1-bit registers — one for Z, one for C — each with its own write-enable.
+  The controller produces <code>WriteZ</code> and <code>WriteC</code> signals that determine whether each flag
+  updates on the current clock edge. This is simple: two registers, two write-enables, two data inputs.
+</p>
+
+<p>
+  For <strong>Z</strong>: the data input is the zero-detect output from the ALU (1 when the ALU result is all zeros).
+  <code>WriteZ</code> is asserted for <code>ADC</code>, <code>AND</code>, <code>SUB</code>, and <code>NOT</code>. All other
+  instructions leave Z alone.
+</p>
+
+<p>
+  For <strong>C</strong>: the data input is the carry/borrow output from the ALU. <code>WriteC</code> is asserted
+  for <code>ADC</code> and <code>SUB</code> only. <code>AND</code>, <code>NOT</code>, and all non-ALU instructions
+  leave C alone.
+</p>
+
+<p>
+  <strong>CLC</strong> is the special case. It needs to force C to 0 without waiting for an ALU result. The cleanest
+  approach is to use an OR gate on the C register's asynchronous reset: <code>Reset OR CLC</code>. When
+  CLC is decoded, the C register is asynchronously cleared to 0. The Z register is not touched. However, read
+  the warning below carefully before choosing this approach.
+</p>
+
+<h2>A Logisim Warning About CLC</h2>
+
+<div class="warning">
+  <strong>Read this before losing an afternoon.</strong> It is tempting to implement <code>CLC</code> by driving
+  the asynchronous clear input of the C flag register directly from combinational decode logic. Be careful.
+  Logisim does not evaluate the whole circuit as one perfect, atomic truth table. As instruction bits change,
+  different gates and splitters can settle at different times. A very brief decode pulse can matter if it reaches
+  an asynchronous clear input.
+</div>
+
+<p>
+  A common symptom is this: a branch target happens to have <code>11</code> in the bit positions that are
+  called <code>Rm</code> during ALU/EXT instructions, and it looks as if the branch executed <code>CLC</code>.
+  In the final settled truth table, that should not happen, because branches are not ALU/EXT instructions.
+  But an asynchronous clear input can hear a short pulse that a normal clocked write path would ignore.
+</p>
+
+<p>
+  The lesson is not that Logisim is broken. The lesson is that asynchronous control inputs listen to
+  transient signals. If you use an asynchronous clear for C, test it carefully. In particular, test branches
+  whose target address has bits <code>[3:2] == 11</code>. Your controller may be logically correct and still
+  dynamically fragile if a raw decode signal drives an async clear.
+</p>
+
+<h1>Build Phase 6: Input and Output Ports</h1>
+
+<div class="image-slot">
+  <img src="images/BLANK_InputPorts.png" alt="Input Ports Block" style="max-width:100%;">
+</div>
+
+<div class="image-slot">
+  <img src="images/BLANK_OutputPorts.png" alt="Output Ports Block" style="max-width:100%;">
+</div>
+
+<p>
+  The 999 console uses separate input and output port spaces. Input port 0 is not the same hardware
+  thing as output port 0.
+</p>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  Do not overthink the I/O ports. This is a port-mapped I/O machine — input ports and output ports are
+  completely separate address spaces, each with only four entries. The hardware for each is simpler than
+  the register file.
+</p>
+
+<p>
+  <strong>Output ports</strong> are structurally almost identical to the register file, but even simpler.
+  You have four 8-bit registers (one per output port). All four share the same data input bus (the register
+  value from <code>Rn</code>). A 2-to-4 decoder, controlled by the port address field (<code>Rd</code> bits for
+  <code>OUT</code>) and gated by the <code>OUT_port</code> write-enable signal, selects which port register latches
+  the value. There are no read multiplexers on the output side — each port register's Q output goes directly
+  to its corresponding output pin. That is the only difference from the register file: no muxes, just four
+  registers, one decoder, and four output pins.
+</p>
+
+<p>
+  <strong>Input ports</strong> are even simpler: no registers at all. You have four external input pins and a
+  4-to-1 multiplexer. The port address field selects which input pin's value passes through the mux to the
+  datapath. The mux output is what gets written to <code>Rd</code> during an <code>IN</code> instruction. The
+  input ports also have tri-state buffers gated by a read-enable signal (<code>RE</code>) so they only drive the
+  data bus when an <code>IN</code> instruction is active. If your shell does not use tri-state, a simple mux
+  approach works just as well.
+</p>
+
+<p>
+  Both port blocks share Reset and Clk with the rest of the CPU. If you can build the register file, you
+  can build the output ports — it is the same pattern with fewer features.
+</p>
+
+<div class="warning">
+  <strong>Unused input ports must be grounded.</strong> The front panel only connects buttons to input ports 0
+  and 1. Input ports 2 and 3 are not connected to anything on the front panel. In the CPU subcircuit, you must
+  tie unused <code>InputPort</code> pins to constant zero. If you leave them floating, Logisim will propagate
+  unknown values (shown as blue wires) through the input port mux, and any <code>IN</code> instruction that
+  accidentally reads port 2 or 3 will inject garbage into your registers.
+</div>
+
+<h2>Input Ports</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Input port</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>IN 0</code></td>
+      <td>PLAY button in bit 0. Other bits are 0.</td>
+    </tr>
+    <tr>
+      <td><code>IN 1</code></td>
+      <td>START/STOP button in bit 0. Other bits are 0.</td>
+    </tr>
+    <tr>
+      <td><code>IN 2</code>, <code>IN 3</code></td>
+      <td>Available input ports. The game ROM does not require extra buttons.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Output Ports</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Output port</th>
+      <th>Meaning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>OUT 0</code></td>
+      <td>Display value low byte, bits <code>[7:0]</code>.</td>
+    </tr>
+    <tr>
+      <td><code>OUT 1</code></td>
+      <td>Display value high bits. Bits <code>[1:0]</code> hold display bits <code>[9:8]</code>.</td>
+    </tr>
+    <tr>
+      <td><code>OUT 2</code></td>
+      <td>RUN LED in bit 0.</td>
+    </tr>
+    <tr>
+      <td><code>OUT 3</code></td>
+      <td>WIN LED in bit 0 and LOSE LED in bit 1.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  The display value is split because the CPU registers are 8 bits, but the game displays a 10-bit value
+  from 000 to 999. The low 8 bits go to output port 0. The high 2 bits go to output port 1.
+</p>
+
+<div class="note">
+  <strong>Think about this:</strong> the CPU does not need to know how to draw decimal digits. It only needs
+  to place the correct low and high bits on the output ports. The front panel handles the display.
+</div>
+
+<h1>Build Phase 7: Controller</h1>
+
+<p>
+  The controller turns a 10-bit instruction word into control signals. This is where many CPU bugs live.
+  Build it in layers instead of trying to wire the whole oracle at once.
+</p>
+
+<div class="image-slot">
+  <img src="images/SCAFFOLD_Controller.png" alt="Controller Scaffold — provided starting point" style="max-width:100%;">
+</div>
+
+<h3>What the Scaffold Gives You</h3>
+
+<p>
+  The controller scaffold provides three things:
+</p>
+
+<ul>
+  <li><strong>All input and output pins</strong>, already named and placed. The inputs (left side) bring in the
+    decoded instruction fields and flag values. The outputs (right side) are the control signals that drive the
+    datapath. You do not need to add or rename any pins.</li>
+  <li><strong>The signal distribution section</strong> (bottom left), already wired. Logisim does not support
+    a 10-bit input port, so the instruction word arrives on five 2-bit input pins: <code>Rd</code>,
+    <code>Rm</code>, <code>Rn</code>, <code>Op</code>, and <code>MOp</code>. The signal distribution section
+    takes these five pieces and reassembles two wider values that make downstream decoding easier:
+    <code>BranchBits</code> (the 3-bit branch opcode prefix, bits [9:7]) and
+    <code>InstructionWord</code> (the full 10-bit instruction word reconstructed from the five fields). This
+    reassembly is done for you because the splitter configuration is fiddly and getting it wrong creates
+    confusing downstream bugs that teach nothing useful. Having <code>BranchBits</code> as a 3-bit value
+    makes branch decoding easy: <code>BNZ</code> is <code>010</code> and <code>BCS</code> is <code>011</code>,
+    so each can be recognized with a single 3-input AND gate with the appropriate inputs inverted.
+    The individual 2-bit field tunnels (<code>Rd</code>,
+    <code>Rm</code>, <code>Rn</code>, <code>Op</code>, <code>MOP</code>) and the reconstructed
+    <code>BranchBits</code> and <code>InstructionWord</code> are all available as tunnels throughout the
+    controller.</li>
+  <li><strong>Three labeled work areas</strong>: "Main Operation Decode", "LDI Decode", and "Branch Decode".
+    These are empty — you fill them in. The labels show you where each section of logic belongs so your
+    controller stays organized.</li>
+</ul>
+
+<p>
+  Your job is to build the decode logic in each work area and connect the results to the output pins on the right.
+  The tunnel names from the splitter are available everywhere inside the controller subcircuit — use them as
+  inputs to your decode logic.
+</p>
+
+<h3>Implementation Guidance</h3>
+
+<p>
+  The controller looks intimidating, but it breaks into four independent sections that you can build and
+  test one at a time. Do not try to wire the whole controller in one sitting.
+</p>
+
+<p>
+  <strong>Section 1: Signal distribution (the splitter).</strong> This is just the instruction word splitter
+  you already built in Phase 2. The controller receives the full instruction word and fans it out to tunnels
+  for <code>Rd</code>, <code>Rm</code>, <code>Rn</code>, <code>Op</code>, <code>MOP</code>, and
+  <code>BranchBits</code>. You have already done this work.
+</p>
+
+<p>
+  <strong>Section 2: Main operation decode.</strong> This is the core of the controller. It takes <code>MOP</code>
+  and <code>Op</code> and produces one-hot signals for each instruction: <code>ALU_ADC</code>, <code>ALU_AND</code>,
+  <code>ALU_SUB</code>, <code>ALU_NOT</code>, <code>IN_port</code>, <code>OUT_port</code>, <code>CLC</code>,
+  <code>LDI</code>, <code>BNZ</code>, <code>BCS</code>. The approach: use a decoder on <code>Op</code> (gated
+  by <code>MOP == 00</code>) to produce the four ALU/EXT signals. Then use a second small decoder on <code>Rm</code>
+  (gated by the EXT output) to distinguish <code>NOT</code>, <code>IN</code>, <code>OUT</code>, and <code>CLC</code>.
+  <code>LDI</code> is simply bit 9 being high. <code>BNZ</code> and <code>BCS</code> are decoded from <code>MOP</code>
+  and bit 7. Each of these one-hot signals is a tunnel that the rest of the controller uses.
+</p>
+
+<p>
+  <strong>Section 3: Control signal generation.</strong> Once you have the one-hot instruction signals, the
+  control outputs are just OR gates collecting the right instruction signals. For example:
+</p>
+
+<ul>
+  <li><code>RegW</code> = <code>ALU_ADC OR ALU_AND OR ALU_SUB OR ALU_NOT OR IN_port OR LDI</code> — every
+    instruction that writes a general-purpose register.</li>
+  <li><code>WriteZ</code> = <code>ALU_ADC OR ALU_AND OR ALU_SUB OR ALU_NOT</code> — the four ALU operations.</li>
+  <li><code>WriteC</code> = <code>ALU_ADC OR ALU_SUB</code> — only add and subtract update carry.</li>
+</ul>
+
+<p>
+  Each control output is one OR gate. There is no deep logic here.
+</p>
+
+<p>
+  <strong>Section 4: Branch decode.</strong> The branch-taken signal <code>B</code> combines two conditions:
+  <code>(BNZ AND NOT ZFlag) OR (BCS AND CFlag)</code>. The controller reads the current flag values and
+  produces a single <code>B</code> signal that tells the fetch unit to load the branch target. The branch
+  target bits themselves come from the splitter — the controller just decides whether to use them.
+</p>
+
+<p>
+  <strong>LDI decode</strong> also lives here: when bit 9 is high, the controller extracts the 7-bit immediate
+  from bits <code>[8:2]</code>, zero-extends it to 8 bits, and routes it as <code>IMVal</code>. A bit extender
+  component handles the zero extension.
+</p>
+
+<h2>Start With Instruction Classes</h2>
+
+<p>
+  First decide which instruction class you are in:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th>Instruction class</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>bit 9 is <code>1</code></td>
+      <td><code>LDI</code></td>
+    </tr>
+    <tr>
+      <td>bits <code>[9:7]</code> are <code>010</code></td>
+      <td><code>BNZ</code></td>
+    </tr>
+    <tr>
+      <td>bits <code>[9:7]</code> are <code>011</code></td>
+      <td><code>BCS</code></td>
+    </tr>
+    <tr>
+      <td>bits <code>[9:8]</code> are <code>00</code></td>
+      <td>ALU/EXT</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  A clean controller should not let branch target bits accidentally behave like register fields. The
+  instruction class tells you which fields are meaningful.
+</p>
+
+<h2>Then Decode ALU/EXT</h2>
+
+<p>
+  Only after you know the instruction is ALU/EXT should <code>Op</code> and <code>Rm</code> choose ALU and EXT
+  behavior. In particular:
+</p>
+
+<ul>
+  <li><code>Op == 00</code> means <code>ADC</code>.</li>
+  <li><code>Op == 01</code> means <code>AND</code>.</li>
+  <li><code>Op == 10</code> means <code>SUB</code>.</li>
+  <li><code>Op == 11</code> means EXT, and then <code>Rm</code> selects <code>NOT</code>, <code>IN</code>,
+    <code>OUT</code>, or <code>CLC</code>.</li>
+</ul>
+
+<h2>Control Questions</h2>
+
+<p>
+  For each instruction, answer these questions. If you cannot answer them, do not wire the instruction yet.
+</p>
+
+<ol>
+  <li>Does this instruction write a general-purpose register?</li>
+  <li>If it writes a register, which value should go to the register file write-data input?</li>
+  <li>Does it update Z?</li>
+  <li>Does it update C?</li>
+  <li>Does it read an input port?</li>
+  <li>Does it write an output port?</li>
+  <li>Does it change the PC to a branch target?</li>
+  <li>Which instruction fields are meaningful for this instruction?</li>
+</ol>
+
+<table>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>RegW</th>
+      <th>Write Z?</th>
+      <th>Write C?</th>
+      <th>Special routing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ADC</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>ALU result to <code>Rd</code>, carry-in from C</td>
+    </tr>
+    <tr>
+      <td><code>AND</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>ALU result to <code>Rd</code></td>
+    </tr>
+    <tr>
+      <td><code>SUB</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>ALU result to <code>Rd</code>, C is no-borrow</td>
+    </tr>
+    <tr>
+      <td><code>NOT</code></td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>ALU or NOT result to <code>Rd</code></td>
+    </tr>
+    <tr>
+      <td><code>IN</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Selected input port to <code>Rd</code></td>
+    </tr>
+    <tr>
+      <td><code>OUT</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Register value from <code>Rn</code> to selected output port</td>
+    </tr>
+    <tr>
+      <td><code>CLC</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>Yes</td>
+      <td>Set C to 0</td>
+    </tr>
+    <tr>
+      <td><code>LDI</code></td>
+      <td>Yes</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Zero-extended immediate to <code>Rd</code></td>
+    </tr>
+    <tr>
+      <td><code>BNZ</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Branch to target only if Z is 0</td>
+    </tr>
+    <tr>
+      <td><code>BCS</code></td>
+      <td>No</td>
+      <td>No</td>
+      <td>No</td>
+      <td>Branch to target only if C is 1</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  Some provided shells may separate "this is a branch instruction" from "the branch is taken." Other
+  shells may give the controller the Z and C flags so it can produce a final PC-select signal directly.
+  Use the provided pin names in your file. The important behavior is the same: the PC chooses the
+  branch target only when the branch condition is true.
+</div>
+
+<h2>How the Datapath Connects</h2>
+
+<p>
+  At the top level, the CPU has a clear data flow. Understanding this flow will help you wire the subcircuits
+  together without confusion:
+</p>
+
+<ol>
+  <li>The <strong>register file</strong> produces two read outputs (<code>RD1</code> and <code>RD2</code>).
+    These feed the ALU as inputs A and B.</li>
+  <li>The <strong>ALU</strong> produces a Result, a ZOut (zero detect), and a COut (carry out).</li>
+  <li>A <strong>write-data multiplexer</strong> selects what gets written back to the register file. The sources are:
+    the ALU result, the input port data (for <code>IN</code>), or the zero-extended immediate (for <code>LDI</code>).
+    The controller's <code>IN_port</code> and <code>LDI</code> signals control this mux.</li>
+  <li>The ALU's ZOut and COut feed the <strong>CPUFlags</strong> unit, which stores Z and C. The stored flag
+    values feed back to the controller (for branch decisions) and to the ALU (C feeds the ADC carry-in).</li>
+  <li>The <strong>input ports</strong> mux sits beside the register file. When <code>IN</code> is active, the
+    selected input port value is routed through the write-data mux to the register file.</li>
+  <li>The <strong>output ports</strong> receive data from the Rn read port of the register file. When
+    <code>OUT</code> is active, the port address (from <code>Rd</code> bits) selects which output register latches
+    the value.</li>
+</ol>
+
+<p>
+  That is the entire datapath. Each subcircuit you build plugs into this flow. If you keep this picture in mind,
+  the wiring at the top level will not be mysterious.
+</p>
+
+<h1>Build Phase 8: Branch Logic</h1>
+
+<p>
+  Branches are absolute. If a branch is taken, the next PC value is the 7-bit target field from the
+  instruction. If the branch is not taken, the next PC value is <code>PC + 1</code>.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Instruction</th>
+      <th>Condition</th>
+      <th>PC behavior</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>BNZ target</code></td>
+      <td>Z is 0</td>
+      <td><code>PC &larr; target</code></td>
+    </tr>
+    <tr>
+      <td><code>BNZ target</code></td>
+      <td>Z is 1</td>
+      <td><code>PC &larr; PC + 1</code></td>
+    </tr>
+    <tr>
+      <td><code>BCS target</code></td>
+      <td>C is 1</td>
+      <td><code>PC &larr; target</code></td>
+    </tr>
+    <tr>
+      <td><code>BCS target</code></td>
+      <td>C is 0</td>
+      <td><code>PC &larr; PC + 1</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  A common pattern in test programs is an unconditional branch made from <code>BNZ</code>. Since
+  <code>BNZ</code> only branches when Z is 0, first run an operation that sets Z to 0:
+</p>
+
+<pre><code>        LDI  R3 0x01
+        AND  R3 R3 R3
+        BNZ  loop</code></pre>
+
+<p>
+  <code>LDI</code> does not update Z, so the <code>AND</code> is the important line.
+</p>
+
+<h1>Assembler and Simulator Workflow</h1>
+
+<p>
+  You will be given an assembler and simulator for this CPU. Use them. Hand assembly is useful for
+  learning the encoding, but it is not how you should debug a whole CPU.
+</p>
+
+<p>
+  Assemble a test program:
+</p>
+
+<pre><code>python3 as999.py test.s test.h</code></pre>
+
+<p>
+  Run it in the behavioral simulator:
+</p>
+
+<pre><code>python3 sim999.py test.h 100 -d</code></pre>
+
+<p>
+  Load the same <code>.h</code> file into the Logisim ROM. The object file uses Logisim's <code>v2.0 raw</code>
+  format. The same ROM image should work in the simulator and in Logisim.
+</p>
+
+<div class="checkpoint">
+  <strong>Debugging habit:</strong> When Logisim and the simulator disagree, compare one instruction at a
+  time. Look at PC, instruction word, decoded fields, register write enable, flags, and output port writes.
+  Do not start by staring at the whole circuit. That way lies swamp music.
+</div>
+
+<h1>Small Test Programs</h1>
+
+<p>
+  Do not begin by running the full 999 game. The game uses many instructions at once. If it fails, you
+  will not know which part failed. Instead, build a small library of tests. Put the tests in your writeup.
+</p>
+
+<h2>Test 1: LDI and OUT</h2>
+
+<p>
+  This test loads a small value and sends it to the display low byte. It checks basic instruction fetch,
+  <code>LDI</code>, register writeback, and <code>OUT</code>.
+</p>
+
+<pre><code>; test_ldi_out.s
+; Expected: display shows 042 if the display interprets OUT0/OUT1 as a 10-bit value.
+
+start:
+        LDI  R0 42
+        LDI  R1 0
+        OUT  0 R0
+        OUT  1 R1
+
+halt:
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  halt</code></pre>
+
+<h2>Test 2: Build and Display 999</h2>
+
+<p>
+  <code>LDI</code> can only directly create values from 0 to 127. The low byte of 999 is <code>0xE7</code>,
+  which is larger than 127. This test builds it using <code>NOT</code>.
+</p>
+
+<pre><code>; test_display_999.s
+; 999 decimal is 0x3E7.
+; Low byte is 0xE7. High bits are 0x03.
+; Expected: display shows 999.
+
+start:
+        LDI  R0 0x18
+        NOT  R0 R0            ; R0 = 0xE7
+        LDI  R1 0x03
+        OUT  0 R0
+        OUT  1 R1
+
+halt:
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  halt</code></pre>
+
+<p>
+  If this test fails, check <code>LDI</code>, <code>NOT</code>, <code>OUT</code>, and the display high-bit path.
+</p>
+
+<h2>Test 3: CLC and ADC as Increment</h2>
+
+<p>
+  This test counts the low byte upward. It uses <code>CLC</code> before <code>ADC</code> so that the current
+  carry flag does not accidentally add an extra one.
+</p>
+
+<pre><code>; test_adc_count.s
+; Expected: OUT0 counts upward until R0 wraps to 0.
+; When ADC produces zero, Z becomes 1 and the loop exits.
+
+start:
+        LDI  R0 0x00          ; counter
+        LDI  R1 0x01          ; increment
+        LDI  R2 0x00          ; display high bits
+        OUT  1 R2
+
+loop:
+        OUT  0 R0
+        CLC
+        ADC  R0 R0 R1
+        BNZ  loop
+
+halt:
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  halt</code></pre>
+
+<p>
+  This test is small, but it touches a lot: <code>CLC</code>, carry-in, result writeback, Z update, and
+  <code>BNZ</code>.
+</p>
+
+<h2>Test 4: Carry and BCS</h2>
+
+<p>
+  This test creates a carry by adding 1 to 255. It uses output port 3 as a pass/fail marker:
+  WIN LED means pass, LOSE LED means fail.
+</p>
+
+<pre><code>; test_carry_bcs.s
+; Expected: WIN LED on.
+; If LOSE turns on, check CLC, ADC carry-out, C flag storage, and BCS.
+
+start:
+        LDI  R0 0x00
+        NOT  R0 R0            ; R0 = 0xFF
+        LDI  R1 0x01
+        CLC
+        ADC  R0 R0 R1         ; 0xFF + 1 + 0 = 0x00, C should become 1
+        BCS  pass
+
+fail:
+        LDI  R3 0x02          ; LOSE bit
+        OUT  3 R3
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  fail
+
+pass:
+        LDI  R3 0x01          ; WIN bit
+        OUT  3 R3
+
+halt:
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  halt</code></pre>
+
+<h2>Test 5: SUB and No-Borrow Carry</h2>
+
+<p>
+  For subtraction, C means no borrow. This test checks that <code>10 - 7</code> sets C.
+</p>
+
+<pre><code>; test_sub_bcs.s
+; Expected: WIN LED on.
+
+start:
+        LDI  R0 10
+        LDI  R1 7
+        SUB  R2 R0 R1         ; R2 = 3, C should be 1 because 10 &gt;= 7
+        BCS  pass
+
+fail:
+        LDI  R3 0x02
+        OUT  3 R3
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  fail
+
+pass:
+        LDI  R3 0x01
+        OUT  3 R3
+
+halt:
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  halt</code></pre>
+
+<h2>Test 6: BNZ Taken and Not Taken</h2>
+
+<p>
+  This test checks both sides of <code>BNZ</code>. The first branch should not be taken because Z is 1.
+  The second branch should be taken because Z is 0.
+</p>
+
+<pre><code>; test_bnz.s
+; Expected: WIN LED on.
+
+start:
+        LDI  R0 0
+        AND  R0 R0 R0         ; Z = 1
+        BNZ  fail             ; should NOT branch
+
+        LDI  R0 1
+        AND  R0 R0 R0         ; Z = 0
+        BNZ  pass             ; should branch
+
+fail:
+        LDI  R3 0x02
+        OUT  3 R3
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  fail
+
+pass:
+        LDI  R3 0x01
+        OUT  3 R3
+
+halt:
+        LDI  R2 1
+        AND  R2 R2 R2
+        BNZ  halt</code></pre>
+
+<h2>Test 7: IN and Button Wiring</h2>
+
+<p>
+  This test reads the PLAY button from input port 0. While PLAY is pressed, RUN turns on. When PLAY is
+  released, RUN turns off.
+</p>
+
+<pre><code>; test_in_play.s
+; Expected: RUN LED follows the PLAY button.
+
+loop:
+        IN   R0 0             ; read PLAY button
+        AND  R0 R0 R0         ; Z = 1 if not pressed
+        BNZ  pressed
+
+not_pressed:
+        LDI  R1 0
+        OUT  2 R1             ; RUN off
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  loop
+
+pressed:
+        LDI  R1 1
+        OUT  2 R1             ; RUN on
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  loop</code></pre>
+
+<h2>Advanced Diagnostic: Branch Must Not Clear Carry</h2>
+
+<p>
+  This test is aimed at a subtle Logisim issue. The branch at address 7 jumps to address 12. Address 12
+  has target bits <code>[3:2] == 11</code>. Those are the same physical bit positions that are called
+  <code>Rm</code> during ALU/EXT instructions. A branch to this address must not behave like <code>CLC</code>.
+</p>
+
+<p>
+  The program first sets C to 1. Then it branches to the target at address 12. At the target, it immediately
+  uses <code>BCS</code>. If C survived, WIN turns on. If C was accidentally cleared by a decode glitch, LOSE
+  turns on.
+</p>
+
+<pre><code>; test_branch_does_not_clc.s
+; Expected: WIN LED on.
+; The filler instructions place target_with_11 at address 12.
+
+start:
+        LDI  R0 0x00          ; address 0
+        NOT  R0 R0            ; address 1, R0 = 0xFF
+        LDI  R1 0x01          ; address 2
+        CLC                   ; address 3
+        ADC  R0 R0 R1         ; address 4, C should become 1
+        LDI  R2 0x01          ; address 5
+        AND  R2 R2 R2         ; address 6, Z = 0, C unchanged
+        BNZ  target_with_11   ; address 7, target address is 12
+
+        LDI  R3 0             ; address 8, filler
+        LDI  R3 0             ; address 9, filler
+        LDI  R3 0             ; address 10, filler
+        LDI  R3 0             ; address 11, filler
+
+target_with_11:
+        BCS  pass             ; address 12, should branch if C survived
+
+fail:
+        LDI  R3 0x02
+        OUT  3 R3
+        LDI  R2 1
+        AND  R2 R2 R2
+stop_fail:
+        BNZ  stop_fail
+
+pass:
+        LDI  R3 0x01
+        OUT  3 R3
+        LDI  R2 1
+        AND  R2 R2 R2
+stop_pass:
+        BNZ  stop_pass</code></pre>
+
+<div class="warning">
+  If this diagnostic fails but your static truth table looks right, inspect the path from instruction decode
+  to the C flag. In particular, look for raw combinational <code>CLC</code> decode driving an asynchronous
+  clear. This is exactly the kind of bug that can look impossible until you remember that Logisim propagates
+  changes through components over time.
+</div>
+
+<h1>Running the 999 Game ROMs</h1>
+
+<p>
+  After your small tests pass, try the game ROMs.
+</p>
+
+<p>
+  There are two useful versions:
+</p>
+
+<ul>
+  <li><strong>Training version:</strong> easier win window. A stop from 600 through 999 counts as a win.</li>
+  <li><strong>Hard version:</strong> true arcade window. A stop from 995 through 999 counts as a win.</li>
+</ul>
+
+<p>
+  The training ROM is not a different CPU. It is the same instruction set and the same I/O contract.
+  It simply makes the game easier to win while you are still checking your hardware.
+</p>
+
+<h2>What the Game Expects</h2>
+
+<p>
+  The game software expects:
+</p>
+
+<ul>
+  <li>PLAY button on input port 0, bit 0.</li>
+  <li>START/STOP button on input port 1, bit 0.</li>
+  <li>Display low byte on output port 0.</li>
+  <li>Display high bits on output port 1.</li>
+  <li>RUN LED on output port 2, bit 0.</li>
+  <li>WIN LED on output port 3, bit 0.</li>
+  <li>LOSE LED on output port 3, bit 1.</li>
+</ul>
+
+<p>
+  The game will read buttons using <code>IN</code> instructions and update the front panel using
+  <code>OUT</code> instructions. If the display updates but buttons do nothing, inspect <code>IN</code>. If buttons
+  work but LEDs or display are strange, inspect <code>OUT</code> and port decoding.
+</p>
+
+<h1>Common Bugs to Look For</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Likely place to look</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Program runs for a while, then jumps back near the beginning.</td>
+      <td>PC or branch target path is still 6 bits instead of 7.</td>
+    </tr>
+    <tr>
+      <td><code>LDI</code> values look shifted or land in the wrong register.</td>
+      <td>Immediate field <code>[8:2]</code> or <code>Rd [1:0]</code> splitter wiring.</td>
+    </tr>
+    <tr>
+      <td>Assembly says <code>ADC R0 R1 R2</code>, but the wrong register is written.</td>
+      <td>Remember that assembly writes <code>Rd</code> first, but encoding stores <code>Rd</code> in bits <code>[1:0]</code>.</td>
+    </tr>
+    <tr>
+      <td>Counter increments by 2 sometimes.</td>
+      <td><code>ADC</code> is using an old C flag. Check <code>CLC</code> and carry-in routing.</td>
+    </tr>
+    <tr>
+      <td><code>AND</code> or <code>NOT</code> destroys carry.</td>
+      <td>C write-enable is too broad. Only <code>ADC</code>, <code>SUB</code>, and <code>CLC</code> should update C.</td>
+    </tr>
+    <tr>
+      <td><code>LDI</code> changes Z unexpectedly.</td>
+      <td><code>LDI</code> should not update flags.</td>
+    </tr>
+    <tr>
+      <td><code>OUT</code> writes a register or changes flags.</td>
+      <td><code>OUT</code> should only update the selected output port.</td>
+    </tr>
+    <tr>
+      <td>Input port 0 changes output port 0, or output port 0 reads like an input.</td>
+      <td>Input and output port spaces are separate.</td>
+    </tr>
+    <tr>
+      <td>A branch target with bits <code>[3:2] == 11</code> seems to clear C.</td>
+      <td>Look for transient <code>CLC</code> decode reaching an asynchronous clear input.</td>
+    </tr>
+    <tr>
+      <td>The hard game never wins, but the training game does.</td>
+      <td>Maybe the CPU is basically correct. The hard window is very narrow: 995 through 999.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1>Suggested Bring-Up Order</h1>
+
+<p>
+  The order below is not arbitrary. Each step gives you tools to debug the next step.
+</p>
+
+<ol>
+  <li><strong>Instruction fetch:</strong> PC reset, PC+1, ROM address, instruction word.</li>
+  <li><strong>Instruction splitter:</strong> verify all fields with probes.</li>
+  <li><strong>Register file:</strong> read and write R0-R3.</li>
+  <li><strong>LDI:</strong> load known constants.</li>
+  <li><strong>OUT:</strong> make values visible on the front panel.</li>
+  <li><strong>AND and NOT:</strong> simple ALU behavior and Z flag.</li>
+  <li><strong>CLC and ADC:</strong> carry input, carry output, and incrementing.</li>
+  <li><strong>SUB and BCS:</strong> comparisons using no-borrow carry.</li>
+  <li><strong>BNZ:</strong> control flow using Z.</li>
+  <li><strong>IN:</strong> buttons and input port selection.</li>
+  <li><strong>Training game ROM:</strong> broad win window, full-system check.</li>
+  <li><strong>Hard game ROM:</strong> final timing-sensitive check.</li>
+</ol>
+
+<div class="note">
+  You do not need to minimize gates. You need a reliable CPU that you understand. Use Logisim components
+  such as splitters, decoders, multiplexers, registers, and adders where appropriate.
+</div>
+
+<h1>Circuit Readability Expectations</h1>
+
+<p>
+  Your circuit will be read by the grader. A circuit that works but cannot be followed is hard to give
+  full credit to, and harder for you to debug. These expectations are about making your design legible.
+</p>
+
+<h2>Datapath: Left-to-Right Flow</h2>
+
+<p>
+  The main CPU circuit should read like a datapath diagram: data flows from left to right. The PC and ROM
+  are on the left. The instruction splitter feeds into the register file. The register file feeds the ALU.
+  The ALU result, input port data, and immediate value converge at the write-back multiplexer, which feeds
+  back to the register file. A reader should be able to trace any instruction's data path by following wires
+  from left to right, then seeing the write-back loop.
+</p>
+
+<p>
+  The write-back muxes are an important part of this flow. They should be visible in the main datapath, not
+  hidden inside subcircuits. When the grader looks at your top-level circuit, they should be able to see where
+  the ALU result, the input port data, and the LDI immediate come together, and which mux selects among them.
+</p>
+
+<h2>Tunnels: Use Sparingly in the Datapath</h2>
+
+<p>
+  Tunnels are invisible wires. A few tunnels for global signals like <code>Clk</code>, <code>Reset</code>,
+  and named control signals from the controller are fine and expected. But the main data-carrying wires — register
+  read outputs to ALU inputs, ALU result to write-back mux, mux output to register write-data — should be
+  visible wires, not tunnels. If a reader has to hunt for a tunnel name to follow the data, the circuit is
+  too fragmented.
+</p>
+
+<p>
+  A good rule of thumb: if the wire carries 8-bit data through the datapath, draw it as a wire. If the wire
+  carries a 1-bit control signal from the controller to many places, a tunnel is fine.
+</p>
+
+<h2>Controller: Subcircuits Are Welcome</h2>
+
+<p>
+  The controller is the one place where internal subcircuits and heavier use of tunnels are appropriate.
+  The controller has several logically distinct sections (instruction class decode, ALU/EXT decode, control
+  signal generation, branch logic, LDI decode) and organizing these into labeled subcircuit regions or
+  separate subcircuits is good practice. The controller's job is to produce named control signals — tunnels
+  are the natural way to distribute those signals to the datapath.
+</p>
+
+<h2>Other Blocks</h2>
+
+<p>
+  The register file, ALU, flag unit, and I/O ports should each be clean, self-contained subcircuits with
+  clearly labeled input and output pins. Inside these blocks, keep tunnels to a minimum. The internal wiring
+  of four registers, a decoder, and two muxes is not complex enough to need tunnels — direct wires are
+  clearer.
+</p>
+
+<h1>Writeup Expectations</h1>
+
+<p>
+  Your writeup should not simply say "it works." Show how you know it works.
+</p>
+
+<p>
+  Include:
+</p>
+
+<ul>
+  <li>A short explanation of your fetch unit and how you adapted it from FISC to 7 bits.</li>
+  <li>A short explanation of your register file and datapath.</li>
+  <li>A short explanation of your ALU and flag behavior.</li>
+  <li>A short explanation of your controller strategy.</li>
+  <li>The small assembly tests you used.</li>
+  <li>What each test was supposed to prove.</li>
+  <li>Screenshots or observations showing the tests passing.</li>
+  <li>A final demonstration of the game ROM running.</li>
+</ul>
+
+<p>
+  If you found and fixed a bug, include it. A good bug explanation is evidence that you understand the CPU.
+</p>
+
+<h1>Final Checklist</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Checked?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>PC is 7 bits and resets to 0.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Instruction ROM address is 7 bits.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Instruction word is 10 bits.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>LDI</code> loads unsigned values 0-127 and does not update flags.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>ADC</code> uses C as carry-in and updates Z and C.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>SUB</code> updates C as no-borrow.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>AND</code> and <code>NOT</code> update Z but leave C unchanged.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>CLC</code> clears C and leaves Z unchanged.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>IN</code> reads the selected input port into <code>Rd</code>.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>OUT</code> writes the selected output port and does not write a register.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>BNZ</code> branches only when Z is 0.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td><code>BCS</code> branches only when C is 1.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Output port 0 drives display low byte.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Output port 1 drives display high bits.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Output port 2 drives RUN.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Output port 3 drives WIN and LOSE.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Training ROM runs.</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>Hard ROM runs.</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h1>Quick Reference</h1>
+
+<h2>Formats</h2>
+
+<pre><code>LDI:
+  1 imm[8:2] Rd[1:0]
+
+Branches:
+  010 target[6:0]    BNZ
+  011 target[6:0]    BCS
+
+ALU/EXT:
+  00 Op[7:6] Rn[5:4] Rm[3:2] Rd[1:0]</code></pre>
+
+<h2>ALU/EXT Decode</h2>
+
+<pre><code>Op = 00: ADC Rd Rn Rm
+Op = 01: AND Rd Rn Rm
+Op = 10: SUB Rd Rn Rm
+Op = 11: EXT
+
+EXT Rm = 00: NOT Rd Rn
+EXT Rm = 01: IN  Rd port     ; port is Rn
+EXT Rm = 10: OUT port Rn     ; port is Rd
+EXT Rm = 11: CLC</code></pre>
+
+<h2>Port Map</h2>
+
+<pre><code>IN  0: PLAY button, bit 0
+IN  1: START/STOP button, bit 0
+
+OUT 0: display low byte, value[7:0]
+OUT 1: display high bits, value[9:8] in bits [1:0]
+OUT 2: RUN LED, bit 0
+OUT 3: WIN LED, bit 0; LOSE LED, bit 1</code></pre>
+
+<h2>Useful Assembly Idioms</h2>
+
+<pre><code>; Force Z = 0, then branch unconditionally with BNZ
+        LDI  R3 1
+        AND  R3 R3 R3
+        BNZ  somewhere
+
+; Increment R0 by 1
+        LDI  R3 1
+        CLC
+        ADC  R0 R0 R3
+
+; Create 0xFF
+        LDI  R0 0
+        NOT  R0 R0
+
+; Create 0xE7, the low byte of 999
+        LDI  R0 0x18
+        NOT  R0 R0
+
+; Compare R0 &gt;= R1 using SUB and BCS
+        SUB  R3 R0 R1
+        BCS  r0_is_at_least_r1</code></pre>
+
+</body>
+</html>

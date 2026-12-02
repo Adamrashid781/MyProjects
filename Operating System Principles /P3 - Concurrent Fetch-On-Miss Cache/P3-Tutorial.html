@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head><script type='text/javascript' nonce='EHTzAENW6iHjza1nOG+H+w==' src='https://cdn.inst-fs-iad-prod.inscloudgate.net/-anLu7_ulNlzw7dVi6m5OGpJgHmZwZ-_ErsdT1BmgT1nl0CVgBRWiCi0ywTUU2yvBM_dqzVC3-XA2o5r49tEf9qR2d50ng0MVzLZ12kCkTNfhVPIND-SQtfeG1e49EGzOrY2GQFrzYpnXXNDOboGIEn_8eZTF1vPvBogoZJPfGB656lBFmRV2YDYdWw82o-dBeq45XXwYWQ3--ooaAZcGZx3TvvUiVWEmDMRMlg8CRqjCaYHEEeefZ6MVwho8hi4uKvdM5-wXcO-lEeL_sfXprScTbYNBE5ew-0sWlYYA2GuIMr9hp1Cuf9Escn-JsKP-R_oQOP5UJg5oq6SH173j8LQB5eeJmTxZWqCq8i6ISNu6GunIsRZ4h4V5RZ9PD237BF1aWmm3ovJABRtjmayLULE4DZGPzEdZERXDj1uWFdIgjX2a_68-yqq0S6GcL4Y4viuYYffxs2B6lhocR2_eQfclrpQxFHgjBUP0n6pMpwSEZib9UN9v_VrdX10r5X2jnB2aj8kDzQjrmB_uWCju23BzMYeuGTXgveS8FyJWco1vG0i-wszM-9RSdVohxJD6fDs2dbIFEhmwsjZ01fYUMrK1XwG-foVuz1nxIhTP-lOyZOih73kD5OsXMNWn2riDNB0S5Wj3ar7due3Gw8GyYeLIojl--07Ws_O2UgKmOdaJ3ifu31QrrBGzhk86SdR1aPrS-jO1lUPBBzQV2zUrknndwrC7TNPHd566JYNG4geAYQhlNfzk-Cd2hS2XXrl_nuGfqiTDTOHlnR-7k1r6JxwlgxROlCywubShkKtxk8KUx3RbORR1UaD36P46NeF3H-89drk7gjgHyHbQ-qRQhuFb4N8sge56jL-QDNbKUgJa3TM85JoyoY1Kg0rPIXpELHKzNqAAQRSKiD1MH0-7SQd17kiI7djmRMtjtUoTYc6JGZv5_bvL_10dIYusYUcixvVjaGAZ0YMJuMtura1QpEy5RFGNjczb2tZ_ZQe57M_hyumY9uMFs-8D7hwuY5BgW3GXotoN1jIreE5Ib0txt0VlZeRT3ooaU3f3aoMOJTZv-46hgqWx1hUgM5PbzsK1BgstIp3i7odWiQscz_ElKo-2U4gk_zWqEcVOMBolXvWeog'></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P3 Tutorial: From Coarse Locks to In-Flight State Machines</title>
+  <style>
+    :root {
+      --ink: #172126;
+      --muted: #58656b;
+      --paper: #f7f3e9;
+      --panel: #fffdf7;
+      --line: #c9c2b2;
+      --accent: #a33b20;
+      --accent-dark: #702714;
+      --code: #10272b;
+      --code-ink: #e9f4ed;
+      --note: #e8eee5;
+      --warning: #f4e2c5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(163, 59, 32, 0.05) 1px, transparent 1px) 0 0 / 32px 32px,
+        var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.58;
+    }
+    a { color: var(--accent-dark); text-underline-offset: 3px; }
+    header {
+      color: #fffaf0;
+      background: var(--code);
+      border-bottom: 7px solid var(--accent);
+    }
+    .masthead {
+      width: min(980px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 42px 0 36px;
+    }
+    .kicker {
+      margin: 0 0 8px;
+      color: #e7b99f;
+      font: 700 0.78rem/1.2 system-ui, sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(2.1rem, 6.5vw, 4.3rem);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      max-width: 720px;
+      margin: 22px 0 0;
+      color: #d7e4df;
+      font-size: 1.15rem;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 720px);
+      gap: 48px;
+      width: min(980px, calc(100% - 36px));
+      margin: 38px auto 80px;
+    }
+    nav {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      border-top: 3px solid var(--accent);
+      padding-top: 14px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.88rem;
+    }
+    nav strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    nav a {
+      display: block;
+      padding: 5px 0;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--accent); text-decoration: underline; }
+    main { min-width: 0; }
+    section { margin: 0 0 50px; scroll-margin-top: 24px; }
+    h2 {
+      margin: 0 0 18px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--line);
+      color: var(--accent-dark);
+      font-size: 1.72rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    h3 { margin: 28px 0 8px; font-size: 1.15rem; line-height: 1.3; }
+    p { margin: 0 0 14px; }
+    ul, ol { padding-left: 1.35rem; }
+    li { margin: 5px 0; }
+    code, pre { font-family: "Liberation Mono", "Courier New", monospace; }
+    :not(pre) > code {
+      padding: 0.1em 0.28em;
+      border: 1px solid #d6d0c2;
+      border-radius: 3px;
+      background: #eee9dd;
+      font-size: 0.9em;
+    }
+    pre {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+      color: var(--code-ink);
+      background: var(--code);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    pre.diagram {
+      color: #c8e0d0;
+      font-size: 0.82rem;
+      line-height: 1.62;
+    }
+    .callout {
+      margin: 20px 0;
+      padding: 16px 18px;
+      border-left: 5px solid #617761;
+      background: var(--note);
+    }
+    .callout.warning { border-left-color: #b06c18; background: var(--warning); }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    table { width: 100%; margin: 18px 0; border-collapse: collapse; background: var(--panel); }
+    th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th {
+      background: #e9e3d5;
+      font-family: system-ui, sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    footer {
+      padding: 22px 18px;
+      color: #c9d5d1;
+      background: var(--code);
+      font: 0.85rem/1.4 system-ui, sans-serif;
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .layout { display: block; }
+      nav { position: static; margin-bottom: 36px; columns: 2; }
+      nav strong { column-span: all; }
+      h1 { font-size: 2.75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      body { background: #fff; font-size: 10.5pt; }
+      header { color: #000; background: #fff; border-bottom: 3px solid #000; }
+      .masthead { padding: 20px 0; }
+      .kicker, .subtitle { color: #000; }
+      .layout { display: block; width: 100%; margin: 20px 0; }
+      nav { display: none; }
+      section { break-inside: avoid-page; margin-bottom: 28px; }
+      pre { color: #000; background: #f4f4f4; border-color: #000; white-space: pre-wrap; overflow-wrap: anywhere; }
+      footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="masthead">
+      <p class="kicker">Operating Systems &middot; Fall 2026 &middot; Project 3 &middot; Tutorial</p>
+      <h1>From Coarse Locks to In-Flight State Machines</h1>
+      <p class="subtitle">Learn the C <code>pthread</code> mechanics and state-transition patterns needed when a thread must release its lock in the middle of an operation, coordinate with peers, and re-enter safely.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Tutorial sections">
+      <strong>Contents</strong>
+      <a href="#closed">1 &middot; The closed transaction</a>
+      <a href="#split">2 &middot; Splitting a transaction</a>
+      <a href="#pthreads">3 &middot; Mutexes &amp; condvars in C</a>
+      <a href="#inflight">4 &middot; In-flight state &amp; lifetime</a>
+      <a href="#throttling">5 &middot; Throttling without deadlock</a>
+      <a href="#shutdown">6 &middot; Shutdown &amp; liveness</a>
+      <a href="#checkpoints">7 &middot; Staged build plan</a>
+    </nav>
+
+    <main>
+
+      <!-- ======= PART 1 ======= -->
+      <section id="closed">
+        <h2>1. Project 2’s Comfort Zone: The Closed Transaction</h2>
+        <p>In Project 2, every cache operation was a <strong>closed in-memory transaction</strong>. A worker thread acquired <code>cache_lock</code> before calling <code>handle_get</code> or <code>handle_put</code>, read and modified the hash index, policy list, and memory pool without interruption, and unlocked when it was done:</p>
+<pre class="diagram"><code>  Project 2 (closed transaction):
+  +-------------------------------------------------------------------+
+  | lock(L) --&gt; lookup index --&gt; evict/alloc --&gt; insert --&gt; unlock(L) |
+  +-------------------------------------------------------------------+
+   Nothing inside this box can change unless this thread changes it.</code></pre>
+        <p>That structure had a soothing property: once you checked a condition (such as <code>index_find(cache, key) == NULL</code>), that fact remained true for the rest of the function because no other thread could enter the critical section.</p>
+
+        <h3>Why the closed transaction fails in Project 3</h3>
+        <p>In Project 3, a <code>GET</code> miss must call <code>backing_fetch(key, &amp;size)</code>, which simulates slow external I/O. If you keep Project 2’s single lock wrapped around the entire <code>handle_get</code> call:</p>
+<pre><code>/* DEFECT 1: Holding the state lock across external I/O */
+pthread_mutex_lock(&amp;sync-&gt;lock);
+cache_entry_t *e = index_find(cache, req-&gt;key);
+if (!e) {
+    size_t sz = 0;
+    backing_fetch(req-&gt;key, &amp;sz);  /* Sleeps for 50 ms while holding sync->lock! */
+    allocate_and_insert(cache, req, sz, ev);
+}
+pthread_mutex_unlock(&amp;sync-&gt;lock);</code></pre>
+        <p>This code is thread-safe—it has no data races—yet it destroys concurrency. While one thread sleeps inside <code>backing_fetch()</code>, every other client thread is stuck at <code>pthread_mutex_lock(&amp;sync-&gt;lock)</code>, unable even to read keys that are already cached. Running <code>parallel_hits.trace</code> or passing <code>--sync-fetches 2</code> immediately exposes this flaw.</p>
+      </section>
+
+      <!-- ======= PART 2 ======= -->
+      <section id="split">
+        <h2>2. Splitting a Transaction Across an Unlocked Gap</h2>
+        <p>To allow hits and multiple fetches to run concurrently, a missing thread must <strong>split its work into two locked phases</strong> separated by an unlocked gap:</p>
+<pre class="diagram"><code>  Phase 1 (locked)         Unlocked Gap         Phase 2 (locked)
+  +-------------------+   +-----------------+   +-------------------+
+  | lock(L)           |   |                 |   | lock(L)           |
+  | inspect state     |   | backing_fetch() |   | release slot      |
+  | mark K IN_FLIGHT  |--&gt;| (slow I/O call) |--&gt;| check shutdown/rc |
+  | claim fetch slot  |   |                 |   | alloc &amp; wake      |
+  | unlock(L)         |   |                 |   | unlock(L)         |
+  +-------------------+   +-----------------+   +-------------------+</code></pre>
+
+        <h3>What happens if you unlock without recording intent?</h3>
+        <p>Suppose you simply unlock before <code>backing_fetch()</code> and re-lock afterward, without recording any shared state during Phase 1:</p>
+<pre><code>/* DEFECT 2: Check-then-act race across an unlocked gap */
+pthread_mutex_lock(&amp;sync-&gt;lock);
+cache_entry_t *e = index_find(cache, req-&gt;key);
+pthread_mutex_unlock(&amp;sync-&gt;lock);
+
+if (!e) {
+    size_t sz = 0;
+    backing_fetch(req-&gt;key, &amp;sz);  /* Two threads for the same key both enter here! */
+    pthread_mutex_lock(&amp;sync-&gt;lock);
+    allocate_and_insert(cache, req, sz, ev); /* Both insert duplicate entries for req->key! */
+    pthread_mutex_unlock(&amp;sync-&gt;lock);
+}</code></pre>
+        <p>If Thread 1 and Thread 2 both request <code>"logo.png"</code> when it is absent, both see <code>e == NULL</code> in Phase 1, both call <code>backing_fetch("logo.png", &amp;sz)</code> simultaneously (triggering a <code>STAMPEDE_VIOLATION</code> in the backing store), and both insert separate copies of <code>"logo.png"</code> into the hash index in Phase 2.</p>
+
+        <div class="callout">
+          <strong>The split-transaction rule</strong>
+          <p>Whenever a thread releases a lock in the middle of an operation, two things must happen: (1) before unlocking, it must leave behind durable state so other threads can see that an operation is already in progress; and (2) after re-locking, it must re-verify any state that could have changed while the lock was not held.</p>
+        </div>
+      </section>
+
+      <!-- ======= PART 3 ======= -->
+      <section id="pthreads">
+        <h2>3. POSIX Mutexes and Condition Variables in C</h2>
+        <p>The Module 3 lectures develop locks and condition variables conceptually; this section summarizes the concrete POSIX C interfaces (<code>&lt;pthread.h&gt;</code>, OSTEP Chapter 27) you will use in <code>cache.c</code>.</p>
+
+        <h3>Mutex lifecycle and operations</h3>
+        <p>A <code>pthread_mutex_t</code> provides mutual exclusion over shared state:</p>
+<pre><code>pthread_mutex_t lock;
+
+pthread_mutex_init(&amp;lock, NULL);   /* Initialize once (e.g., in cache_init) */
+pthread_mutex_lock(&amp;lock);         /* Acquire exclusive ownership */
+/* ... critical section ... */
+pthread_mutex_unlock(&amp;lock);       /* Release ownership */
+pthread_mutex_destroy(&amp;lock);      /* Clean up once (e.g., in cache_destroy) */</code></pre>
+
+        <h3>Condition variables and waiting predicates</h3>
+        <p>A <code>pthread_cond_t</code> allows a thread to sleep until a boolean <em>predicate</em> over shared state becomes true. A condition variable has no state of its own—it is always paired with the mutex that protects the state variables in the predicate:</p>
+<pre><code>pthread_cond_t cv;
+pthread_mutex_init(&amp;lock, NULL);
+pthread_cond_init(&amp;cv, NULL);
+
+/* WAITER: must already hold lock */
+pthread_mutex_lock(&amp;lock);
+while (!predicate_holds(state)) {
+    /* Atomically releases 'lock' and puts the calling thread to sleep on 'cv'.
+     * When woken, re-acquires 'lock' before returning. */
+    pthread_cond_wait(&amp;cv, &amp;lock);
+}
+/* Here, 'lock' is held again AND predicate_holds(state) is guaranteed true. */
+pthread_mutex_unlock(&amp;lock);</code></pre>
+
+        <div class="callout warning">
+          <strong>Always wait in a <code>while</code> loop, never an <code>if</code></strong>
+          <p>Under Mesa semantics (standard in POSIX threads), waking a thread only makes it runnable—another thread may acquire the mutex and consume the resource before the awakened thread runs, or the OS may produce a spurious wakeup. Rechecking the predicate in a <code>while</code> loop is mandatory for correctness.</p>
+        </div>
+
+        <h3><code>signal</code> versus <code>broadcast</code></h3>
+        <p>When a thread modifies shared state in a way that may satisfy waiting threads, it notifies the condition variable (while holding the mutex):</p>
+        <table>
+          <thead>
+            <tr><th>Call</th><th>What it does</th><th>When to use it</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>pthread_cond_signal(&amp;cv)</code></td>
+              <td>Wakes <strong>at least one</strong> thread waiting on <code>cv</code>.</td>
+              <td>When releasing <strong>one</strong> interchangeable unit of capacity (such as one fetch-throttle slot) and any single waiter on <code>cv</code> can use it.</td>
+            </tr>
+            <tr>
+              <td><code>pthread_cond_broadcast(&amp;cv)</code></td>
+              <td>Wakes <strong>every</strong> thread currently waiting on <code>cv</code>.</td>
+              <td>When a state change enables <strong>all</strong> waiters at once—such as when an in-flight fetch finishes (all coalesced waiters for that key can now proceed) or when <code>shutdown</code> becomes true.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ======= PART 4 ======= -->
+      <section id="inflight">
+        <h2>4. Representing Work in Progress and Managing Node Lifetime</h2>
+        <p>To prevent duplicate fetches for the same key (the single-flight pattern), the cache needs a small collection of <em>in-flight records</em>—one for each key currently being fetched. Because at most a handful of keys are in flight at once, a simple singly-linked list inside your <code>struct cache_sync</code> is fast and easy to manage.</p>
+
+        <h3>An analogy: a concurrent hostname resolver</h3>
+        <p>Imagine several threads looking up hostnames. The first thread to miss on <code>"example.com"</code> creates an in-flight record and links it into the active list before unlocking to query the network. A second thread that arrives while the query is in progress finds that record and sleeps on its condition variable:</p>
+<pre class="diagram"><code>  sync-&gt;inflight_head
+       |
+       v
+  +------------------------+      +------------------------+
+  | key = "example.com"    |      | key = "api.org"        |
+  | status = ACTIVE        |-----&gt;| status = ACTIVE        |----&gt; NULL
+  | ref_count = 3          |      | ref_count = 1          |
+  | done_cv (2 waiters)    |      | done_cv (0 waiters)    |
+  +------------------------+      +------------------------+
+    ^          ^                    ^
+    |          +-- Threads B, C     +-- Thread D (fetcher)
+    +-- Thread A (fetcher)</code></pre>
+
+        <h3>The C lifetime trap: when is it safe to <code>free()</code> the in-flight record?</h3>
+        <p>Here is the most subtle C systems bug in single-flight coordination. Suppose Thread A (the fetcher) finishes its network call, re-acquires the lock, unlinks the record, wakes Threads B and C, and immediately calls <code>free(record)</code>:</p>
+<pre><code>/* DEFECT 3: Use-after-free when waking coalesced waiters! */
+record-&gt;status = STATUS_OK;
+unlink_from_list(sync, record);
+pthread_cond_broadcast(&amp;record-&gt;done_cv);
+pthread_cond_destroy(&amp;record-&gt;done_cv);
+free(record);                     /* WRONG: Threads B and C are still asleep! */
+pthread_mutex_unlock(&amp;sync-&gt;lock);</code></pre>
+        <p>Why does this crash or fail under Valgrind? Because <code>pthread_cond_broadcast</code> does not run Threads B and C immediately—they cannot return from <code>pthread_cond_wait(&amp;record-&gt;done_cv, &amp;sync-&gt;lock)</code> until Thread A unlocks <code>sync-&gt;lock</code>! If Thread A frees <code>record</code> before unlocking, then the moment Thread B wakes up and checks its loop condition <code>while (record-&gt;status == STATUS_ACTIVE)</code>, Thread B reads freed memory.</p>
+
+        <h3>The solution: reference counting the in-flight record</h3>
+        <p>Give each in-flight record a <code>size_t ref_count</code> protected by <code>sync-&gt;lock</code>:</p>
+        <ol>
+          <li>When the fetcher allocates the record, it sets <code>record-&gt;ref_count = 1</code> (representing the fetcher itself).</li>
+          <li>When a coalesced waiter joins the record (before calling <code>pthread_cond_wait</code>), it increments <code>record-&gt;ref_count++</code>.</li>
+          <li>When the fetcher finishes, it unlinks the record from <code>sync-&gt;inflight_head</code> (so no <em>new</em> threads can join it), sets <code>record-&gt;status</code>, broadcasts on <code>record-&gt;done_cv</code>, and decrements <code>record-&gt;ref_count</code>.</li>
+          <li>When each waiter wakes up, it reads <code>record-&gt;status</code> and then decrements <code>record-&gt;ref_count</code>.</li>
+          <li><strong>Only the thread that decrements <code>ref_count</code> to <code>0</code></strong> destroys <code>done_cv</code> and calls <code>free(record)</code>:</li>
+        </ol>
+<pre><code>static void release_record(inflight_t *rec) {
+    /* Caller holds sync->lock */
+    if (--rec-&gt;ref_count == 0) {
+        pthread_cond_destroy(&amp;rec-&gt;done_cv);
+        free(rec);
+    }
+}</code></pre>
+        <p>Trace this under every possible schedule: if there were no waiters, the fetcher decrements <code>1 → 0</code> and frees the record immediately. If there were two waiters, the fetcher decrements <code>3 → 2</code>, the first waking waiter decrements <code>2 → 1</code>, and the last waking waiter decrements <code>1 → 0</code> and frees it. Even if a waiter wakes early on <code>shutdown</code> while the fetcher is still inside <code>backing_fetch()</code>, the fetcher still holds its reference and frees the record when it returns.</p>
+      </section>
+
+      <!-- ======= PART 5 ======= -->
+      <section id="throttling">
+        <h2>5. Throttling Concurrent Fetches Without Deadlock</h2>
+        <p>In addition to coalescing duplicate keys, your cache must ensure that at most <code>cache-&gt;max_fetches</code> threads execute inside <code>backing_fetch()</code> at the same time.</p>
+
+        <h3>Order of operations for a fetcher</h3>
+        <p>Suppose Thread 1 misses on <code>"K1"</code> when all <code>max_fetches</code> slots are busy. Should Thread 1 register <code>"K1"</code> as in-flight <em>before</em> or <em>after</em> waiting for a fetch slot?</p>
+        <p>Think about what happens if Thread 2 also requests <code>"K1"</code> while Thread 1 is waiting for a fetch slot. If Thread 1 registered <code>"K1"</code> as in-flight <strong>before</strong> waiting on the throttle, Thread 2 immediately sees the in-flight record and coalesces onto Thread 1’s request. If Thread 1 waited on the throttle first, Thread 2 would also miss and line up for a second fetch of <code>"K1"</code>!</p>
+<pre class="diagram"><code>  Fetcher protocol under sync-&gt;lock:
+  1. Confirm key is neither in index nor in inflight list.
+  2. Increment misses, emit MISS, create &amp; link inflight record.
+  3. While (active_fetches &gt;= max_fetches &amp;&amp; !shutdown):
+         pthread_cond_wait(&amp;throttle_cv, &amp;sync-&gt;lock);
+  4. If shutdown:
+         unlink inflight, mark ABORT, broadcast done_cv,
+         release ref, emit ABORT, unlock &amp; return.
+  5. Claim slot: active_fetches++, fetches++, emit FETCH_START.
+  6. Unlock sync-&gt;lock ---&gt; backing_fetch() ---&gt; Re-lock sync-&gt;lock.
+  7. Release slot: active_fetches--, signal throttle_cv,
+         unlink inflight, resolve outcome &amp; broadcast done_cv.</code></pre>
+
+        <div class="callout warning">
+          <strong>If you use a POSIX semaphore for throttling, never wait on it while holding <code>sync-&gt;lock</code></strong>
+          <p>Some designs use <code>pthread_cond_wait(&amp;throttle_cv, &amp;sync-&gt;lock)</code> for step 3, which automatically releases <code>sync-&gt;lock</code> while sleeping. If instead you use a POSIX semaphore (<code>sem_wait(&amp;fetch_sem)</code>), remember that <code>sem_wait</code> does <strong>not</strong> release <code>sync-&gt;lock</code>! Calling <code>sem_wait</code> while holding <code>sync-&gt;lock</code> will deadlock the moment all fetch slots are full, because the threads inside <code>backing_fetch()</code> need <code>sync-&gt;lock</code> to finish and post to the semaphore.</p>
+        </div>
+      </section>
+
+      <!-- ======= PART 6 ======= -->
+      <section id="shutdown">
+        <h2>6. Clean Shutdown as a Liveness Protocol</h2>
+        <p>When a worker claims a <code>SHUTDOWN</code> request from the trace, it calls <code>cache_shutdown(cache, ev)</code>. At that moment, other client threads may be:</p>
+        <ul>
+          <li>sleeping on the fetch-throttle condition variable waiting for a slot;</li>
+          <li>executing inside <code>backing_fetch()</code>;</li>
+          <li>sleeping on an in-flight key’s condition variable as a coalesced waiter (or in <code>handle_put</code>).</li>
+        </ul>
+        <p>For the program to terminate cleanly without hanging or leaking memory:</p>
+        <ol>
+          <li>Every <code>while</code> loop that waits on a condition variable must check <code>!sync-&gt;shutdown</code> as part of its loop condition.</li>
+          <li><code>cache_shutdown</code> must set <code>sync-&gt;shutdown = 1</code> under the lock, broadcast on the throttle condition variable, and broadcast on <strong>every</strong> active in-flight record’s condition variable.</li>
+          <li>Any thread that observes <code>sync-&gt;shutdown</code> (on entry, upon waking from a wait, or upon returning from <code>backing_fetch()</code>) must clean up its reference count/slot, emit <code>ABORT</code>, and return without modifying the cache pool or index.</li>
+        </ol>
+      </section>
+
+      <!-- ======= PART 7 ======= -->
+      <section id="checkpoints">
+        <h2>7. Recommended Four-Stage Build Plan</h2>
+        <p>Do not write all of <code>cache.c</code> at once and hope <code>stress.trace</code> passes. Build and verify in four small stages:</p>
+
+        <h3>Stage 1: Lifecycle and single-client demand fetching</h3>
+        <p>Define <code>struct cache_sync</code> with your mutex, implement <code>cache_init</code>, <code>cache_destroy</code>, <code>handle_put</code>, and the basic hit and single-fetcher paths of <code>handle_get</code> (calling <code>backing_fetch</code> and <code>allocate_and_insert</code>). Test with one client:</p>
+<pre><code>make
+./cachelab 1024 test_tr/basic_fetch.trace 1 -a first -e fifo -f 2
+./cachelab 1024 test_tr/evict_on_fetch.trace 1 -a first -e clock -f 2</code></pre>
+
+        <h3>Stage 2: Unlocking during <code>backing_fetch</code> and <code>K</code>-slot throttling</h3>
+        <p>Add your active-fetch counter and throttle condition variable, and ensure <code>sync-&gt;lock</code> is released across <code>backing_fetch()</code>. Verify that fast hits overtake slow fetches and that concurrent fetches respect <code>-f 2</code>:</p>
+<pre><code>./cachelab 1024 test_tr/parallel_hits.trace 4 -a first -e fifo -f 2 --barrier-start
+./cachelab 1024 test_tr/throttle.trace 6 -a best -e clock -f 2 --barrier-start --sync-fetches 2</code></pre>
+
+        <h3>Stage 3: In-flight request coalescing and failure/oversized handling</h3>
+        <p>Add your in-flight list and reference-counted records so concurrent misses on the same key coalesce, and verify that <code>FETCH_FAIL</code> and oversized <code>REJECT</code> wake coalesced waiters cleanly:</p>
+<pre><code>./cachelab 1024 test_tr/stampede.trace 4 -a first -e clock -f 2 --barrier-start
+./cachelab 1024 test_tr/fetch_fail.trace 4 -a first -e clock -f 2 --barrier-start</code></pre>
+
+        <h3>Stage 4: Shutdown, stress testing, Helgrind, and Valgrind</h3>
+        <p>Implement <code>cache_shutdown</code> and verify all abort paths, then run the full automated verifier and dynamic-analysis tools:</p>
+<pre><code>./cachelab 1024 test_tr/shutdown.trace 4 -a first -e fifo -f 2 --barrier-start
+make test
+make test-stress
+make test-helgrind
+make test-valgrind</code></pre>
+      </section>
+
+    </main>
+  </div>
+
+  <footer>Operating Systems &middot; Fall 2026 &middot; Project 3 &middot; Tutorial</footer>
+</body>
+</html>

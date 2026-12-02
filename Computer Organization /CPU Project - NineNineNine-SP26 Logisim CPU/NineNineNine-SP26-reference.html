@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NineNineNine-SP26 CPU Reference — Definition, Assembler, and Simulator</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --accent: #2c5282;
+      --border: #cbd5e0;
+      --code-bg: #f7fafc;
+      --table-header: #edf2f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: var(--fg);
+      background: var(--bg);
+      max-width: 52em;
+      margin: 2em auto;
+      padding: 0 1.5em;
+    }
+    h1 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 20pt;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.3em;
+      margin-top: 1.8em;
+    }
+    h2 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 16pt;
+      color: var(--accent);
+      margin-top: 1.5em;
+    }
+    h3 {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13pt;
+      color: var(--fg);
+      margin-top: 1.2em;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 2em;
+      padding-bottom: 1em;
+      border-bottom: 3px solid var(--accent);
+    }
+    header h1 {
+      font-size: 24pt;
+      border: none;
+      margin-bottom: 0.2em;
+    }
+    header p {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+      color: #718096;
+      margin: 0.2em 0;
+    }
+    table {
+      border-collapse: collapse;
+      margin: 1em 0;
+      width: auto;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.4em 0.8em;
+      text-align: left;
+    }
+    th {
+      background: var(--table-header);
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 11pt;
+    }
+    td.center, th.center { text-align: center; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.8em 1em;
+      overflow-x: auto;
+      font-size: 10.5pt;
+      line-height: 1.4;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 10.5pt;
+    }
+    p code, li code {
+      background: var(--code-bg);
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+    }
+    em { font-style: italic; }
+    .note {
+      background: #fffff0;
+      border-left: 4px solid #d69e2e;
+      padding: 0.6em 1em;
+      margin: 1em 0;
+      font-size: 11pt;
+    }
+    ul, ol { padding-left: 1.5em; }
+    li { margin-bottom: 0.3em; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>NineNineNine-SP26 CPU Reference</h1>
+  <p>Definition, Assembler, and Simulator</p>
+  <p>SP26 (Preliminary)</p>
+</header>
+
+<h1>NineNineNine-SP26 CPU Definition</h1>
+
+<p>The NineNineNine-SP26 CPU is an expanded FISC-style CPU intended for small interactive programs. It preserves the FISC three-address register format and four 8-bit registers, but expands the instruction word to 10 bits and adds I/O, immediates, and a carry flag to support more interesting programs.</p>
+
+<h2>Key Properties</h2>
+
+<ul>
+  <li><strong>Instruction width:</strong> 10 bits per instruction word.</li>
+  <li><strong>Instruction memory:</strong> 128 words (PC is 7 bits, addresses 0&ndash;127).</li>
+  <li><strong>Data path width:</strong> 8-bit registers and 8-bit ALU.</li>
+  <li><strong>Registers:</strong> four programmer-visible registers (R0&ndash;R3), each 8-bit.</li>
+  <li><strong>Status flags:</strong> Z (zero) and C (carry).</li>
+  <li><strong>I/O:</strong> four 8-bit <em>input</em> ports (read via <code>IN</code>) and four 8-bit <em>output</em> ports (written via <code>OUT</code>), each addressed 0&ndash;3.</li>
+  <li><strong>Reset:</strong> on reset, PC &larr; 0.</li>
+</ul>
+
+<h2>Instructions</h2>
+
+<table>
+  <caption>NineNineNine-SP26 Instructions</caption>
+  <thead>
+    <tr>
+      <th class="center">Class</th>
+      <th>Instruction</th>
+      <th>Assembly Format</th>
+      <th>Action</th>
+      <th>Flags</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">ALU</td>
+      <td>ADC</td>
+      <td><code>ADC Rd Rn Rm</code></td>
+      <td>Rd &larr; Rn + Rm + C</td>
+      <td>Z, C updated</td>
+    </tr>
+    <tr>
+      <td class="center">ALU</td>
+      <td>AND</td>
+      <td><code>AND Rd Rn Rm</code></td>
+      <td>Rd &larr; Rn &middot; Rm</td>
+      <td>Z updated, C unchanged</td>
+    </tr>
+    <tr>
+      <td class="center">ALU</td>
+      <td>SUB</td>
+      <td><code>SUB Rd Rn Rm</code></td>
+      <td>Rd &larr; Rn &minus; Rm</td>
+      <td>Z, C updated</td>
+    </tr>
+    <tr>
+      <td class="center">ALU</td>
+      <td>NOT</td>
+      <td><code>NOT Rd Rn</code></td>
+      <td>Rd &larr; &not;Rn</td>
+      <td>Z updated, C unchanged</td>
+    </tr>
+    <tr>
+      <td class="center">ALU</td>
+      <td>CLC</td>
+      <td><code>CLC</code></td>
+      <td>C &larr; 0</td>
+      <td>C=0 (Z unchanged)</td>
+    </tr>
+    <tr>
+      <td class="center">I/O</td>
+      <td>IN</td>
+      <td><code>IN Rd port</code></td>
+      <td>Rd &larr; IN[port]</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td class="center">I/O</td>
+      <td>OUT</td>
+      <td><code>OUT port Rn</code></td>
+      <td>OUT[port] &larr; Rn</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td class="center">BR</td>
+      <td>BNZ</td>
+      <td><code>BNZ target</code></td>
+      <td>if (!Z) { PC &larr; target } else { PC &larr; PC + 1 }</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td class="center">BR</td>
+      <td>BCS</td>
+      <td><code>BCS target</code></td>
+      <td>if (C) { PC &larr; target } else { PC &larr; PC + 1 }</td>
+      <td>No flags changed</td>
+    </tr>
+    <tr>
+      <td class="center">IMM</td>
+      <td>LDI</td>
+      <td><code>LDI Rd imm</code></td>
+      <td>Rd &larr; imm</td>
+      <td>No flags changed</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Note:</strong> The assembly syntax writes Rd (destination) first. In the bit encoding, Rd is in the two least-significant bits for ALU/EXT instructions, matching the original FISC design.
+</div>
+
+<h2>Registers</h2>
+
+<ul>
+  <li><strong>R0&ndash;R3</strong>: 8-bit general purpose registers.</li>
+  <li><strong>PC</strong>: 7-bit program counter (addresses 0&ndash;127). Incremented after each instruction unless a branch is taken.</li>
+  <li><strong>Z flag</strong>: Set to 1 when the result of the last flag-setting operation is zero; set to 0 otherwise.</li>
+  <li><strong>C flag</strong>: Carry flag. For addition, this is the adder carry-out. For subtraction, C indicates <em>no borrow</em> (C=1 means Rn &ge; Rm).</li>
+</ul>
+
+<h2>Flag Behavior</h2>
+
+<p>Unless otherwise specified, instructions do not modify flags.</p>
+
+<ul>
+  <li><code>ADC</code>, <code>SUB</code>: update both Z and C.</li>
+  <li><code>AND</code>, <code>NOT</code>: update Z; C is unchanged.</li>
+  <li><code>CLC</code>: sets C=0; Z is unchanged.</li>
+  <li><code>IN</code>, <code>OUT</code>, <code>BNZ</code>, <code>BCS</code>, <code>LDI</code>: do not modify flags.</li>
+</ul>
+
+<h3>ADC Details</h3>
+
+<p><code>ADC</code> uses the current value of C as a carry-in. This makes multi-byte addition straightforward when used with <code>BCS</code> (or with explicit <code>CLC</code> before the first byte).</p>
+
+<h3>SUB Details</h3>
+
+<p>For subtraction, C is defined as <strong>no borrow</strong>:</p>
+
+<ul>
+  <li>If Rn &ge; Rm then C=1.</li>
+  <li>If Rn &lt; Rm then C=0.</li>
+</ul>
+
+<p>
+  This ISA version does not include additional one-register ALU operations like <code>INC</code> or <code>SHL</code>.
+</p>
+
+<h2>Instruction Word Formats</h2>
+
+<p>The 10-bit instruction word uses bit 9 as the most significant bit (MSB). The instruction class is determined by the leading bits.</p>
+
+<h3>Immediate Instruction (LDI)</h3>
+
+<p>If the MSB is 1, the instruction is <code>LDI</code>. The destination register <code>Rd</code> remains in the two least-significant bits (as with other instructions). Seven bits provide an unsigned immediate constant.</p>
+
+<table>
+  <thead>
+    <tr><th class="center">1 [9]</th><th class="center">imm [8:2]</th><th class="center">Rd [1:0]</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="center">1</td><td class="center">7 bits</td><td class="center">2 bits</td></tr>
+  </tbody>
+</table>
+
+<p>This supports constants 0&ndash;127 directly. Larger 8-bit constants can be created using <code>NOT</code> (for example, <code>LDI R0 0x18</code> then <code>NOT R0 R0</code> yields 0xE7).</p>
+
+<h3>Branch Instructions (BNZ, BCS)</h3>
+
+<p>Branch instructions use a 3-bit prefix, leaving a 7-bit absolute target address. This matches the 7-bit PC and supports 128-word instruction memory.</p>
+
+<table>
+  <thead>
+    <tr><th class="center">Prefix [9:7]</th><th class="center">Target [6:0]</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="center">010 = BNZ</td><td class="center">7 bits</td></tr>
+    <tr><td class="center">011 = BCS</td><td class="center">7 bits</td></tr>
+  </tbody>
+</table>
+
+<h3>ALU / Extended Instructions</h3>
+
+<p>ALU and extended instructions share the same register field layout as FISC, using three 2-bit register addresses. The top two bits select the ALU opcode.</p>
+
+<table>
+  <thead>
+    <tr><th class="center">00 [9:8]</th><th class="center">Op [7:6]</th><th class="center">Rn [5:4]</th><th class="center">Rm [3:2]</th><th class="center">Rd [1:0]</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="center">2 bits</td><td class="center">2 bits</td><td class="center">2 bits</td><td class="center">2 bits</td><td class="center">2 bits</td></tr>
+  </tbody>
+</table>
+
+<p>ALU opcode map (Op [7:6]):</p>
+
+<ul>
+  <li><code>00</code>: <code>ADC</code></li>
+  <li><code>01</code>: <code>AND</code></li>
+  <li><code>10</code>: <code>SUB</code></li>
+  <li><code>11</code>: <code>EXT</code> (uses the Rm field as an extension selector)</li>
+</ul>
+
+<h3>EXT Selector (when Op [7:6] = 11)</h3>
+
+<p>When the ALU opcode is <code>EXT</code>, the Rm field selects which extended instruction is executed. This is the primary expansion point from the original FISC encoding, where the Rm bits were unused by <code>NOT</code>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th class="center">Rm [3:2]</th>
+      <th>Instruction</th>
+      <th>Assembly Format</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="center">00</td>
+      <td>NOT</td>
+      <td><code>NOT Rd Rn</code></td>
+      <td>Two-operand; Rm must be 00 in machine code.</td>
+    </tr>
+    <tr>
+      <td class="center">01</td>
+      <td>IN</td>
+      <td><code>IN Rd port</code></td>
+      <td><code>port</code> is encoded in the <code>Rn</code> field (0&ndash;3).</td>
+    </tr>
+    <tr>
+      <td class="center">10</td>
+      <td>OUT</td>
+      <td><code>OUT port Rn</code></td>
+      <td><code>port</code> is encoded in the <code>Rd</code> field (0&ndash;3). <code>Rn</code> supplies the output value.</td>
+    </tr>
+    <tr>
+      <td class="center">11</td>
+      <td>CLC</td>
+      <td><code>CLC</code></td>
+      <td>Clear carry flag. Rn/Rd are ignored.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Assembly Language Format</h2>
+
+<p>NineNineNine-SP26 assembly follows the same basic conventions as FISC:</p>
+
+<pre><code>[label:] [instruction] [operand] [operand] [operand] [; comment]</code></pre>
+
+<ul>
+  <li>Labels are terminated with a colon when defined (<code>loop:</code>) but referenced without one (<code>BNZ loop</code>).</li>
+  <li>Comments begin with a semicolon; everything after the semicolon is ignored.</li>
+  <li>Operands are separated by spaces (not commas).</li>
+  <li>The assembler is case insensitive.</li>
+  <li>Only instructions consume addresses. Lines containing only labels or comments do not.</li>
+</ul>
+
+<h2>Object File Format</h2>
+
+<p>Object files for Logisim ROM use the Logisim <strong>v2.0 raw</strong> format. For a 10-bit ROM, each word is written as a hexadecimal value in the range 0x000&ndash;0x3FF.</p>
+
+<pre><code>v2.0 raw
+000
+1A3
+03F
+...</code></pre>
+
+<h2>Typical I/O Mapping (Project-Specific)</h2>
+
+<p>The CPU defines only the <code>IN</code>/<code>OUT</code> port mechanism; the meaning of each port is project-specific. A common mapping for the 999 game is:</p>
+
+<ul>
+  <li><code>IN port 0</code>: PLAY button in bit 0 (others 0)</li>
+  <li><code>IN port 1</code>: START/STOP button in bit 0 (others 0)</li>
+  <li><code>OUT port 0</code>: display value low byte (bits 7:0 of the 10-bit value)</li>
+  <li><code>OUT port 1</code>: display value high bits (bits 9:8 in bit 1:0)</li>
+  <li><code>OUT port 2</code>: RUN LED in bit 0</li>
+  <li><code>OUT port 3</code>: WIN LED in bit 0 (green), LOSE LED in bit 1 (red)</li>
+</ul>
+
+<h1>Provided Tools</h1>
+
+<p>Three Python tools are included with the project. All three work with the Logisim <code>v2.0 raw</code>
+hex format, so the same <code>.h</code> file you load into your Logisim ROM is the same file these tools use.</p>
+
+<h2>as999.py — Assembler</h2>
+
+<pre><code>python3 as999.py &lt;source.s&gt; &lt;output.h&gt; [-l]</code></pre>
+
+<p>Two-pass assembler for NineNineNine-SP26 assembly language. Pass 1 builds the symbol table (labels and
+their addresses). Pass 2 generates machine code. Output is a Logisim <code>v2.0 raw</code> hex file with
+10-bit words (values 000–3FF). Use the <code>-l</code> flag to print an assembly listing to standard error,
+which is useful for verifying that your labels resolved to the correct addresses and that the encoding matches
+what you expect.</p>
+
+<h2>sim999.py — Behavioral Simulator</h2>
+
+<pre><code>python3 sim999.py &lt;program.h&gt; [cycles] [-d] [-i events.txt]</code></pre>
+
+<p>Executes NineNineNine-SP26 machine code in a cycle-accurate behavioral simulation. Shows register values,
+flags, and output port state after each cycle. Use <code>-d</code> to print a disassembly of each instruction
+as it executes — this is the primary debugging tool when your Logisim circuit disagrees with expected behavior.
+Compare the simulator's per-cycle trace against your circuit's behavior to find the first point of divergence.</p>
+
+<p>The optional <code>-i events.txt</code> flag lets you inject input port values at specific cycles. The event
+file format is one event per line: <code>&lt;cycle&gt; &lt;port&gt; &lt;value&gt;</code>. This lets you simulate
+button presses without a GUI.</p>
+
+<h2>g999.py — Interactive Game Runner</h2>
+
+<pre><code>python3 g999.py &lt;program.h&gt;</code></pre>
+
+<p>Runs the 999 game interactively in your terminal using a curses-based UI. This is a behavioral simulation
+of the CPU with a live display, buttons, and LEDs — it shows you exactly how the game should behave when your
+hardware is correct. Use it to understand the game's expected behavior before testing on your Logisim circuit.</p>
+
+<p>Controls:</p>
+
+<ul>
+  <li><code>g</code> — PLAY button (input port 0, bit 0)</li>
+  <li><code>space</code> — START/STOP button (input port 1, bit 0)</li>
+  <li><code>s</code> — cycle through simulation speeds (full/medium/slow)</li>
+  <li><code>q</code> — quit</li>
+</ul>
+
+</body>
+</html>

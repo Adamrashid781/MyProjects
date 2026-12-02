@@ -1,0 +1,61 @@
+# ===== macOS =====
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# ===== Secrets =====
+.env
+.env.*
+!.env.example
+
+# ===== Editors / IDEs / AI tools =====
+.idea/
+.vscode/
+.run/
+.claude/
+.ai/
+*.swp
+*.swo
+*~
+
+# ===== C / C++ build output (CSC 139, CISP) =====
+*.o
+*.a
+*.so
+*.dylib
+*.dSYM/
+*.out
+*.exe
+# Compiled binaries with no extension
+Operating System Principles /P1 - Process Lab (Fork, Wait & Zombies)/proclab
+Operating System Principles /P1 - Process Lab (Fork, Wait & Zombies)/proclab-worker
+Operating System Principles /P2 - Variable-Size Cache Manager/cachelab/cachelab
+Operating System Principles /P2 - Variable-Size Cache Manager/cachelab/tests/pool_check
+Operating System Principles /P3 - Concurrent Fetch-On-Miss Cache/P3/cachelab
+Operating System Principles /P4 - Read-Only VSFS Inspector (statimg)/OS-P4-distrib/statimg
+Intro to Structured Programming in C++/Tic Tac Toe/TTT
+
+# ===== Java / Gradle (CSC 20, CSC 130, CSC 133) =====
+*.class
+*.jar
+.gradle/
+build/
+bin/
+out/
+
+# ===== Python (CSC 138) =====
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ===== Node (Zeus Volunteers) =====
+node_modules/
+.eslintcache
+npm-debug.log*
+dist/
+
+# ===== Archives / logs =====
+*.zip
+*.log
