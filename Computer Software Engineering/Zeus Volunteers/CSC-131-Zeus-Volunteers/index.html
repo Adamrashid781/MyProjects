@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- CSS LINK to file-->
+        <link rel="stylesheet" href="./CSS/shared.css">
+        <title>Zeus Volunteers</title>
+    </head>
+    <body>
+        <!-- NAV BAR -->
+        <div class="wrap">
+            <div class="menu-container">
+            <ul class="menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="/static/Contact Page/index.html">Contact</a></li>
+
+            <!-- Guest links (shown when NOT logged in) -->
+            <span id="guest-links">
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/signup.html">Sign Up</a></li>
+            </span>
+
+            <!-- User links (shown when logged in) -->
+            <span id="user-links" style="display:none;">
+                <li><a href="/profile.html">Profile</a></li>
+                <li><button id="logout-button">Logout</button></li>
+            </span>
+            </ul>
+            </div>
+        </div>
+
+
+
+        <script src="index.js"></script>
+        <!-- Username ad password input fields -->
+        <!-- Both need to be linked later into a form -->
+        <input class="" type="email" value="" placeholder="email">
+        <input class="" type="password" value="" placeholder="Password">
+        <button id="login-button">Login</button>
+
+    </body>
+</html>

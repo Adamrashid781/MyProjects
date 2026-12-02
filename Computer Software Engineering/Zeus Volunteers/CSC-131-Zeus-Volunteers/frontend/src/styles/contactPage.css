@@ -1,0 +1,132 @@
+/* ==== CONTACT PAGE ==== */
+
+.contact-page-content {
+  background: #f5f7fb;
+  padding: 60px 20px;
+}
+
+/* Card */
+.text-container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 56px 48px;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Header */
+.contact-header h1 {
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.contact-header p {
+  font-size: 17px;
+  color: #475569;
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 40px;
+}
+
+/* Contact info cards */
+.contact-info {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.info-card {
+  background: #eef3ff;
+  padding: 18px 26px;
+  border-radius: 18px;
+  text-align: center;
+  min-width: 240px;
+}
+
+.info-card strong {
+  display: block;
+  font-size: 13px;
+  color: #3b82f6;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.info-card span {
+  font-size: 17px;
+  color: #1f2937;
+}
+
+/* Help text */
+.contact-help-text {
+  font-size: 15px;
+  color: #475569;
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+
+/* Illustration */
+.contact-visual {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 16px;
+  opacity: 0.85;
+}
+
+.contact-visual img {
+  max-width: 200px;
+  width: 100%;
+  border-radius: 16px;
+}
+
+/* Prompt */
+.contact-prompt {
+  font-size: 16px;
+  color: #475569;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* Form */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contact-form textarea {
+  padding: 16px;
+  font-size: 15px;
+  border-radius: 16px;
+  border: 2px solid #3b82f6;
+  resize: none;
+  outline: none;
+}
+
+.contact-form textarea::placeholder {
+  color: #94a3b8;
+}
+
+.contact-form button {
+  background: #3b82f6;
+  color: white;
+  padding: 14px 36px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  margin: 0 auto;
+  box-shadow: 0 12px 24px rgba(59, 130, 246, 0.35);
+  transition: background 0.2s ease;
+}
+
+.contact-form button:hover {
+  background: #2563eb;
+}
