@@ -59,3 +59,9 @@ dist/
 # ===== Archives / logs =====
 *.zip
 *.log
+
+# ===== Virtual machines / disk images (CSC 138 UTM VM, 16 GB) =====
+*.utm/
+*.qcow2
+*.img
+*.iso
