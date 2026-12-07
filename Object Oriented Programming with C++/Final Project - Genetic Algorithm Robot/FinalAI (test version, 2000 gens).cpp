@@ -17,8 +17,8 @@ int randNo(int a, int b ) ;
 
 // struct that will hold value for the position
 struct position{
-        int x_pos ; 
-        int y_pos ; 
+        int x_pos = -1 ; 
+        int y_pos = -1 ; 
         // position(){
         //      cout << "\nThis struct is working good\n" ; 
         // }
@@ -173,14 +173,18 @@ public:
             // cout << "current Position in set pos: " << thisbot.y_pos << " " << thisbot.x_pos << endl ;
             // supposed to check if the postion the robot is on has a 
             // bettery, if it does, it resets it to a blank and adds 5 power
-            if(map.get(thisbot) == 'B'){
+            // thisbot is uninitialized until the first set_pos call, so only look at the
+            // old cell once the robot has actually been placed (-1 means not placed yet)
+            if(thisbot.y_pos >= 0 && map.get(thisbot) == 'B'){
                //  cout << "\nROBOT HAS EATEN BATTERY\n" ; 
                 map.map[thisbot.y_pos][thisbot.x_pos] = ' ' ; 
                 power += 5 ; 
             } 
             // should change the x/y_pos variables in the struct
             // with every valid move, movecount increments by 1 
-            map.map[thisbot.y_pos][thisbot.x_pos] = ' ' ; 
+            if(thisbot.y_pos >= 0){
+                map.map[thisbot.y_pos][thisbot.x_pos] = ' ' ; 
+            }
             thisbot.x_pos = new_x ; 
             thisbot.y_pos = new_y ; 
             map.map[thisbot.y_pos][thisbot.x_pos] = '*' ; 
@@ -191,9 +195,9 @@ public:
     void move(){
         do{
         sensors() ; 
-            int match = 0 ; 
-            
             for(int i = 0; i < 16 ; i++){
+            // count how many of the 4 sensors this one gene matches (0-4), reset for each gene
+            int match = 0 ; 
             //  ( n = 0, e = 2, s = 3, w = 4)
                 if(ns == gene[i][0]) match += 1 ; 
                 if(es == gene[i][1]) match += 1 ; 
@@ -201,7 +205,6 @@ public:
                 if(ws == gene[i][3]) match += 1 ; 
                 gene[i][5] = match + '0' ; 
             }
-            match = 0 ; 
             char tempGene[16][6] ;
             // transfers genes to the temp array to pic the best gene for the move
             for(int i = 0; i < 16; i++){
@@ -253,7 +256,7 @@ public:
         
         
         // cout << "Going through movement validation : " ; 
-        if(tempGene[1][4] == 'N' ){
+        if(tempGene[0][4] == 'N' ){
             // cout << "\nInside North first if\n" ; 
             if((map.get(thisbot.y_pos - 1, thisbot.x_pos) == ' ') || (map.get(thisbot.y_pos - 1, thisbot.x_pos) == 'B') || (map.get(thisbot.y_pos - 1, thisbot.x_pos) == '*') ){
                // cout << "Inside second if\n" ;
@@ -265,7 +268,7 @@ public:
                 }
             } 
         }
-        if(tempGene[1][4] == 'E'){
+        if(tempGene[0][4] == 'E'){
             // cout << "Inside East first if\n" ;
             if((map.get(thisbot.y_pos, thisbot.x_pos + 1) == ' ') || (map.get(thisbot.y_pos, thisbot.x_pos + 1)  == 'B') || (map.get(thisbot.y_pos, thisbot.x_pos + 1)  == '*')){
                // cout << "Inside second if\n" ;
@@ -277,11 +280,11 @@ public:
                 }
             } 
         } 
-        if(tempGene[1][4] == 'S'){
+        if(tempGene[0][4] == 'S'){
            // cout << "Inside South first if\n" ;
             if((map.get(thisbot.y_pos + 1, thisbot.x_pos) == ' ') || (map.get(thisbot.y_pos + 1 ,thisbot.x_pos) == 'B') || (map.get(thisbot.y_pos + 1, thisbot.x_pos) == '*')){
                // cout << "Inside second if\n" ;
-                if(map.moveCheck(thisbot.y_pos, thisbot.y_pos) == true){
+                if(map.moveCheck(thisbot.y_pos, thisbot.x_pos) == true){
                    // cout << "Inside third if\n" ;
                     thisbot.y_pos += 1  ; 
                     set_pos(thisbot.y_pos, thisbot.x_pos) ;
@@ -289,7 +292,7 @@ public:
                 }
             }  
         }
-        if(tempGene[1][4] == 'W'){
+        if(tempGene[0][4] == 'W'){
             //cout << "Inside west first if\n" ;
             if((map.get(thisbot.y_pos, thisbot.x_pos - 1) == ' ') || (map.get(thisbot.y_pos, thisbot.x_pos - 1)  == 'B') || (map.get(thisbot.y_pos, thisbot.x_pos - 1)  == '*') ){
                // cout << "Inside second if\n" ;
@@ -404,9 +407,11 @@ void Robot::survivalBots(Robot*& ptr){
                 }
                 m = randNo(1, 100) ; 
                 if(m >= 50 && m <= 55){
-                    int a = randNo(1, 16) ; 
+                    // rows are 0-15, robots are 0-199, and there are 4 directions,
+                    // so the ranges below are 0-15, 0-199 and 0-3
+                    int a = randNo(0, 16) ; 
                     int i = randNo(0, 200) ;
-                    int o = randNo(0, 3) ;
+                    int o = randNo(0, 4) ;
                     if(o == 0)ptr[i].gene[a][4] = 'N' ;
                     if(o == 1)ptr[i].gene[a][4] = 'E' ;
                     if(o == 2)ptr[i].gene[a][4] = 'S' ;
@@ -414,6 +419,10 @@ void Robot::survivalBots(Robot*& ptr){
                      
                 }
             }
+            // the new robot in the bottom half was left at power 0 by the reset loop above,
+            // so give it the same starting power as a new robot
+            ptr[i+100].power = 5 ;
+            ptr[i+100].movecount = 0 ;
         }
     
 
@@ -427,14 +436,12 @@ int main(){
         // map.Reset() ;
         // map.display() ; 
         // displayGenes( robotptr) ;
-int size = 200 ; 
 Robot* robotptr = new Robot[200] ;
 // turn for each generation
 for(int z = 0; z < runGen; z++){
     // turn for each robot
     for(int a = 0; a < 200; a++){
         int count = 0 ; 
-        int x, y ;
         // sets all the batteries on the map 
         while (count < 40) {
             int x = randNo(1, 11);
@@ -469,6 +476,7 @@ for(int z = 0; z < runGen; z++){
     // for(int k = 0; k < 200; k++){
     //     cout << "This robot moved " <<robotptr[k].movecount << ".\n " ;
     // }
+    generationAverage = 0 ; // start each generation's average from zero
     for(int i = 0; i < 200; i++){
         generationAverage += robotptr[i].movecount  ;
     }
